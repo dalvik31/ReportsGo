@@ -31,11 +31,16 @@ fun String.getTranslateFireBaseErrorMsg(ctx: Context): String =
         },
     )
 
-fun String.getNameProductImage(): String =
-    this
-        .substringAfter("Images%2F")
+fun String.getNameProductImage(): String {
+    // Supabase: .../object/public/<bucket>/<uid>/<archivo>?t=...
+    if (contains("/object/public/")) {
+        return substringAfterLast("/").substringBefore("?").trim()
+    }
+    // Firebase legacy: .../Images%2F<archivo>?alt=media
+    return substringAfter("Images%2F")
         .substringBefore("?alt=media")
         .trim()
+}
 
 fun String.initials(): String {
     val words = split(" ", "-") // Split by space and hyphen

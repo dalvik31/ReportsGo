@@ -10,7 +10,8 @@ sealed class OrdersMainUiIntent {
         val orderMainId: String,
         val orderSeason: Season?,
         val orderNameMain: String,
-        val progressList: Float
+        val progressList: Float,
+        val dateOrderMain: String
     ) :
         OrdersMainUiIntent()
 

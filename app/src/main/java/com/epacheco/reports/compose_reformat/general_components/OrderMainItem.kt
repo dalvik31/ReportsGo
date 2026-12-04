@@ -106,7 +106,7 @@ fun OrderMainItem(
                                 text =
                                     stringResource(
                                         R.string.order_date_week_string,
-                                        DateUtils.dateFormat(orderMain.orderId, FORMAT_DATE8),
+                                        DateUtils.dateFormat(orderMain.dateOrder, FORMAT_DATE8),
                                     ),
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 style = MaterialTheme.typography.bodySmall,
@@ -158,7 +158,7 @@ fun OrderMainItem(
                                                 stringResource(
                                                     R.string.order_date_week,
                                                     DateUtils.dateFormat(
-                                                        orderMain.orderId,
+                                                        orderMain.dateOrder,
                                                         FORMAT_DATE7,
                                                     ),
                                                 )

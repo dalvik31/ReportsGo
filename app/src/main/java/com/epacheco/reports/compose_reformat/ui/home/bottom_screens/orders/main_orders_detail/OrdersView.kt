@@ -66,7 +66,7 @@ fun OrdersView(
     onUpdateStatusOrderClick: ((Order) -> Unit)? = null,
     onOrderLocationClick: ((latitude: Double, longitude: Double) -> Unit)? = null,
     nameOrderMain: String? = null,
-    mainOrderId: String? = null,
+    dateOrderMain: String? = null,
     progressList: Float? = null,
     isSelectedMode: Boolean = false
 ) {
@@ -108,7 +108,7 @@ fun OrdersView(
                         .padding(bottom = 16.dp),
                     text = nameOrder.ifEmpty {
                         DateUtils.dateFormat(
-                            mainOrderId.toString(),
+                            dateOrderMain.toString(),
                             FORMAT_DATE4
                         )
                     }

@@ -7,8 +7,9 @@ import javax.inject.Inject
 
 class CreateSaleUseCase @Inject constructor(private val salesRepository: SalesRepository) {
     suspend operator fun invoke(
-        saleDetail: Sale
+        items: List<Sale>,
+        isCreditSale: Boolean
     ): Resource<Any> {
-        return salesRepository.createSale(saleDetail)
+        return salesRepository.createSale(items, isCreditSale)
     }
 }

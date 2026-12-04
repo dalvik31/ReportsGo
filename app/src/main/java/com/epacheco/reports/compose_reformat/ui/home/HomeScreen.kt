@@ -46,6 +46,7 @@ import com.epacheco.reports.compose_reformat.ui.home.navigation.OrdersListType
 import com.epacheco.reports.compose_reformat.ui.theme.RedDark
 import com.epacheco.reports.compose_reformat.utils.extensions.fromPath
 import kotlin.reflect.typeOf
+import com.epacheco.reports.compose_reformat.utils.Constants
 
 @Composable
 fun HomeScreen(onNavigateToRegister: () -> Unit) {
@@ -121,12 +122,13 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                             BottomHomeRoutes.ProfileBottomHomeRoute
                         )
                     },
-                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain ->
+                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain, dateOrderMain->
                         navController.navigate(
                             BottomHomeRoutes.DetailMainOrdersBottomHomeRoute(
                                 mainOrderId,
                                 orderSeason = orderSeason,
-                                orderNameMain
+                                orderNameMain,
+                                dateOrderMain = dateOrderMain
                             )
                         )
                     }
@@ -142,11 +144,20 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                         )
                     },
                     onNavigateToClientDetail = { idClient ->
-                        navController.navigate(
-                            BottomHomeRoutes.ClientDetailBottomHomeRoute(
-                                idClient
+                        if (idClient == Constants.ID_GENERIC_SALES) {
+                            navController.navigate(
+                                BottomHomeRoutes.ClientDetailInformation(
+                                    idClient,
+                                    Constants.ID_GENERIC_SALES
+                                )
                             )
-                        )
+                        } else {
+                            navController.navigate(
+                                BottomHomeRoutes.ClientDetailBottomHomeRoute(
+                                    idClient
+                                )
+                            )
+                        }
 
                     },
                     onNavigateToCreateClient = { idClient ->
@@ -407,6 +418,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                     mainOrderId = orderMainRoute.idOrderMain,
                     orderSeason = orderMainRoute.orderSeason,
                     nameOrderMain = orderMainRoute.nameOrderMain,
+                    dateOrderMain =orderMainRoute.dateOrderMain ,
 
 
                     onNavigateToCreateOrder = { mainOrderId, orderSeason ->

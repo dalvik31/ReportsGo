@@ -4,7 +4,6 @@ import com.epacheco.reports.compose_reformat.firebase.Resource
 import com.epacheco.reports.compose_reformat.model.orders.Order
 import com.epacheco.reports.compose_reformat.model.orders.OrderMain
 import com.epacheco.reports.compose_reformat.model.orders.OrderStatus
-import com.google.firebase.database.DatabaseReference
 
 interface OrdersRepository {
     //Orders
@@ -34,5 +33,4 @@ interface OrdersRepository {
     ): Resource<Any>
 
     suspend fun updateStatusMainOrder(orderId: String, orderStatus: OrderStatus): Resource<Any>
-    fun getOrdersReference(): DatabaseReference
 }

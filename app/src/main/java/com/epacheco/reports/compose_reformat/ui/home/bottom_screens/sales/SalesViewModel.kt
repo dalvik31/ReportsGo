@@ -28,9 +28,6 @@ class SalesViewModel @Inject constructor(
     private val getClientDetailUseCase: GetClientDetailUseCase,
     private val getProductByIdUseCase: GetProductByIdUseCase,
     private val createSaleUseCase: CreateSaleUseCase,
-    private val updateClientLimit: UpdateClientLimitUseCase,
-    private val updateStockProductUseCase: UpdateStockProductUseCase,
-    private val updateBalanceClientUseCase: UpdateBalanceClientUseCase
 ) :
     BaseViewModel() {
 
@@ -202,6 +199,7 @@ class SalesViewModel @Inject constructor(
             idClient = uiState.value.client?.id ?: Constants.ID_GENERIC_SALES,
             nameClient = uiState.value.client?.name ?: "",
             imgProduct = product.urlImage,
+            auxStock = product.auxStock,
             productName = product.productName,
             productPriceBuy = product.productPriceBuy,
             productPriceSale = product.productPriceSale,
@@ -212,67 +210,20 @@ class SalesViewModel @Inject constructor(
 
     private fun saveSale(isCreditSale: Boolean) = viewModelScope.launch {
         val listProducts = uiState.value.cartProducts
-        listProducts.forEachIndexed { index, product ->
-            loading(true)
-            when (val saleCreateResponse = createSaleUseCase(getSaleDetail(product))) {
-                is Resource.Failure -> {
-                    setErrorMsg(saleCreateResponse.exception.message)
-                }
-
-                is Resource.Success -> {
-                    val newStock = product.inStock - product.auxStock
-                    when (val updateStockProductResponse =
-                        updateStockProductUseCase(productId = product.productId, newStock)) {
-                        is Resource.Failure -> {
-                            setErrorMsg(updateStockProductResponse.exception.message)
-                        }
-
-                        is Resource.Success -> {}
-                    }
-
-
-                    if (isCreditSale && (index + 1) == listProducts.size) {
-                        val clientId: String =
-                            uiState.value.client?.id ?: Constants.ID_GENERIC_SALES
-                        val newLimit = uiState.value.newLimit
-                        val newLimitUsed = uiState.value.newLimitUsed
-                        val newDebt =
-                            uiState.value.client?.debt?.plus(uiState.value.totalSale ?: 0.0)
-
-
-
-                        when (val updateClientLimitResponse = updateClientLimit(
-                            clientId = clientId,
-                            newLimit = newLimit,
-                            newLimitUsed = newLimitUsed
-                        )) {
-                            is Resource.Failure -> {
-                                setErrorMsg(updateClientLimitResponse.exception.message)
-                            }
-
-                            is Resource.Success -> {
-
-
-                                when (val clientUpdateDebtUseCase = updateBalanceClientUseCase(
-                                    clientId = clientId,
-                                    newDebt = newDebt ?: 0.0
-                                )) {
-                                    is Resource.Failure -> {
-                                        setErrorMsg(clientUpdateDebtUseCase.exception.message)
-                                    }
-
-                                    is Resource.Success -> {
-                                        resetValues()
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        resetValues()
-                    }
-
-
-                }
+        if (listProducts.isEmpty()) return@launch
+        loading(true)
+        // Una sola llamada: la RPC crea todas las filas, baja el stock de
+        // cada producto y (si es a crédito) actualiza deuda y límite del
+        // cliente, todo en una transacción. Si algo falla, no queda nada
+        // a medias y el mensaje del error es el que devuelve la función
+        // (por ejemplo, "Stock insuficiente para ...").
+        val items = listProducts.map { getSaleDetail(it) }
+        when (val response = createSaleUseCase(items, isCreditSale)) {
+            is Resource.Failure -> {
+                setErrorMsg(response.exception.message)
+            }
+            is Resource.Success -> {
+                resetValues()
             }
         }
         loading(false)

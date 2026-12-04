@@ -187,6 +187,17 @@ fun SalesScreen(
             })
     }
 
+    uiState.errorMessage?.let { msgError ->
+        Log.e("aqui","error venta: ${msgError}")
+        ReportsDialog(
+            imgDialog = R.drawable.ic_error,
+            dialogTitle = stringResource(R.string.title_information),
+            confirmButtonText = stringResource(R.string.btn_ok),
+            dialogSubTitle = msgError,
+            onConfirmation = {
+                salesViewModel.handleIntent(SalesUiIntent.HideDialogs)
+            })
+    }
 
 }
 

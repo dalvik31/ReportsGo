@@ -4,8 +4,11 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import com.epacheco.reports.compose_reformat.domain.clients.GetClientByNameUseCase
+import com.epacheco.reports.compose_reformat.domain.finances.GetFinancesByClientIdUseCase
 import com.epacheco.reports.compose_reformat.firebase.Resource
+import com.epacheco.reports.compose_reformat.model.Finances.PaymentType
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
+import com.epacheco.reports.compose_reformat.utils.Constants
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +17,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ClientsViewModel @Inject constructor(private val getClientByNameUseCase: GetClientByNameUseCase) :
+class ClientsViewModel @Inject constructor(
+    private val getClientByNameUseCase: GetClientByNameUseCase,
+    private val getFinancesByClientIdUseCase: GetFinancesByClientIdUseCase
+) :
     BaseViewModel() {
     private var handler: Handler? = null
 
@@ -50,6 +56,9 @@ class ClientsViewModel @Inject constructor(private val getClientByNameUseCase: G
             }
 
             is Resource.Success -> {
+                if (clientNameToSearch == null) {
+                    loadGenericTotalSold()
+                }
                 _uiState.update {
                     it.copy(
                         listClients = clientsResponse.result
@@ -58,6 +67,21 @@ class ClientsViewModel @Inject constructor(private val getClientByNameUseCase: G
             }
         }
         loading(false)
+    }
+
+    private fun loadGenericTotalSold() = viewModelScope.launch {
+        when (val response = getFinancesByClientIdUseCase(Constants.ID_GENERIC_SALES)) {
+            is Resource.Success -> {
+                val total = response.result
+                    .filter { it.paymentType != PaymentType.PAY }
+                    .sumOf { it.productPriceSale * it.auxStock }
+                _uiState.update { it.copy(genericTotalSold = total) }
+            }
+
+            is Resource.Failure -> {
+                // Sin total: se queda en 0.0, no bloquea la lista.
+            }
+        }
     }
 
     fun onInputNameChanged(inputName: String) {
