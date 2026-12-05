@@ -176,7 +176,7 @@ class OrdersMainViewModel @Inject constructor(
     fun onGetOrderMainIdToDelete(): String {
         return uiState.value.orderMainIdToDelete?.nameOrder?.ifEmpty {
             DateUtils.dateFormat(
-                uiState.value.orderMainIdToDelete?.orderId ?: "",
+                uiState.value.orderMainIdToDelete?.dateOrder ?: "",
                 FORMAT_DATE7
             )
         } ?: ""

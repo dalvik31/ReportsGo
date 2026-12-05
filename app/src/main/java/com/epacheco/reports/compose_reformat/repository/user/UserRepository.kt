@@ -7,5 +7,4 @@ import java.io.File
 
 interface UserRepository {
     suspend fun uploadProfileImage(imageFile: File): Resource<Uri>
-    fun getStorageReference(): StorageReference?
 }

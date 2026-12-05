@@ -70,6 +70,7 @@ class ProfileViewModel @Inject constructor(
         loading(false)
     }
 
+
     private fun updateProfile(url: Uri) {
         viewModelScope.launch {
             loading(true)
@@ -126,7 +127,9 @@ class ProfileViewModel @Inject constructor(
                         setErrorMsg(uploadImageResponse.exception.message)
 
                     is Resource.Success -> {
-                        updateProfile(uploadImageResponse.result)
+                        // La subida ya guarda la URL en avatar_url; solo
+                        // falta recargar el perfil para ver la foto nueva.
+                        getProfile()
                     }
                 }
                 loading(false)

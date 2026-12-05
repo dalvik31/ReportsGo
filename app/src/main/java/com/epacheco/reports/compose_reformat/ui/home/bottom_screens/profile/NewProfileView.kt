@@ -78,7 +78,7 @@ fun ProfileView(
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
-                if (!userInfoProfile.isEmailVerified) {
+                /*if (!userInfoProfile.isEmailVerified) {
                     ModernProfileWarningBanner(
                         title = stringResource(R.string.user_not_verified_title),
                         stringResource(R.string.lbl_send_email_to_verified),
@@ -87,7 +87,7 @@ fun ProfileView(
                         onVerifyEmailClick?.invoke()
                     }
                     Spacer(modifier = Modifier.height(24.dp))
-                }
+                }*/
                 Card(
                     modifier =
                         Modifier

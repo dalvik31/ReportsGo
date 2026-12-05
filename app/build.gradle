@@ -16,8 +16,8 @@ android {
         applicationId "com.epacheco.reports"
         minSdk 26
         targetSdk 35
-        versionCode 33
-        versionName "2.0.0.200626"
+        versionCode 34
+        versionName "2.0.1.041226"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
