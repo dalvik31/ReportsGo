@@ -38,6 +38,7 @@ import com.epacheco.reports.compose_reformat.general_components.ModernProfileWar
 import com.epacheco.reports.compose_reformat.general_components.OptionItem
 import com.epacheco.reports.compose_reformat.model.user.UserInfoProfile
 import com.epacheco.reports.compose_reformat.ui.theme.PaypalColor
+import com.epacheco.reports.compose_reformat.ui.theme.RedDark
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.epacheco.reports.compose_reformat.ui.theme.White
 
@@ -46,7 +47,7 @@ fun ProfileView(
     userInfoProfile: UserInfoProfile?,
     onLogoutClick: () -> Unit,
     onUpdateProfilePictureClicked: (() -> Unit)? = null,
-    onVerifyEmailClick: (() -> Unit)? = null
+    onDonateClick: (() -> Unit)? = null
 ) {
 
     Surface(color = Color.Transparent) {
@@ -178,11 +179,12 @@ fun ProfileView(
             Column {
                 ButtonItem(
                     modifier = Modifier.padding(horizontal = 24.dp),
-                    textButton = stringResource(R.string.lbl_paypal),
-                    colorBackground = PaypalColor,
-                    iconBtn = R.drawable.ic_paypal,
+                    textButton = stringResource(R.string.lbl_donate),
+                    colorBackground = RedDark,
+                    textColor = White,
+                    iconBtn = R.drawable.ic_heart,
                 ) {
-                    onLogoutClick.invoke()
+                    onDonateClick?.invoke()
                 }
 
                 ButtonItem(

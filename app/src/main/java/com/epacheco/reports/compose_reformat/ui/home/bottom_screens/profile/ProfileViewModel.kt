@@ -1,7 +1,10 @@
 package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.profile
 
+import android.app.Activity
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.ProductDetails
 import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.ReportsApp
 import com.epacheco.reports.compose_reformat.domain.user.SendEmailVerificationUseCase
@@ -11,6 +14,7 @@ import com.epacheco.reports.compose_reformat.domain.user.supabase.CurrentUserUse
 import com.epacheco.reports.compose_reformat.domain.user.supabase.CurrentUserUseCase.Input
 import com.epacheco.reports.compose_reformat.domain.user.supabase.SignOutUseCase
 import com.epacheco.reports.compose_reformat.firebase.Resource
+import com.epacheco.reports.compose_reformat.repository.donation.DonationRepository
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import com.epacheco.reports.compose_reformat.utils.extensions.compress
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +34,7 @@ class ProfileViewModel @Inject constructor(
     private val uploadImgProfileUseCase: UploadImgProfileUseCase,
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val sendEmailVerificationUseCase: SendEmailVerificationUseCase,
+    private val donationRepository: DonationRepository,
     private val app: ReportsApp
 ) :
     BaseViewModel() {
@@ -49,6 +54,7 @@ class ProfileViewModel @Inject constructor(
             ProfileUiIntent.Error -> setErrorMsg()
             is ProfileUiIntent.UploadProfileImage -> uploadProfileImage(intent.imageFile)
             ProfileUiIntent.SendEmailVerification -> sendEmailVerification()
+            ProfileUiIntent.LoadDonations -> loadDonations()
         }
     }
 
@@ -68,6 +74,29 @@ class ProfileViewModel @Inject constructor(
             }
         }
         loading(false)
+    }
+
+    private fun loadDonations() {
+        viewModelScope.launch {
+            loading(true)
+            // Por si una compra anterior quedó sin consumir.
+            donationRepository.consumePendingPurchases()
+            donationRepository.loadProducts()
+                .onSuccess { products ->
+                    _uiState.update { it.copy(donationProducts = products) }
+                }
+                .onFailure { exception ->
+                    setErrorMsg(exception.message)
+                }
+            loading(false)
+        }
+    }
+
+    fun launchDonation(activity: Activity, product: ProductDetails) {
+        val result = donationRepository.launchDonation(activity, product)
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            setErrorMsg(result.debugMessage)
+        }
     }
 
 

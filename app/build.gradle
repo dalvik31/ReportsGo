@@ -211,6 +211,9 @@ dependencies {
     implementation "io.ktor:ktor-client-core:3.0.3"
     implementation "io.ktor:ktor-utils:3.0.3"
     implementation("io.ktor:ktor-client-okhttp:3.0.3")
+
+    //Donaciones con Google Play Billing
+    implementation 'com.android.billingclient:billing:9.1.0'
 }
 
 configurations.all {

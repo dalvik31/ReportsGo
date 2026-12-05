@@ -1,6 +1,7 @@
 package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.profile
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -8,11 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.general_components.Loader
+import com.epacheco.reports.compose_reformat.general_components.dialogs.DonateDialog
 import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
 import com.epacheco.reports.compose_reformat.general_components.dialogs.picture_picker.PickerPictureDialog
 import com.epacheco.reports.compose_reformat.model.user.UserInfoProfile
@@ -28,9 +31,12 @@ fun ProfileScreen(
 ) {
 
     val uiState by profileViewModel.uiState.collectAsState()
+    val activity = LocalContext.current as? Activity
 
     var showCloseSessionDialog by remember { mutableStateOf(false) }
     var showProfilePictureDialog by remember { mutableStateOf(false) }
+    var showDonateDialog by remember { mutableStateOf(false) }
+
 
     LaunchedEffect(profileViewModel) {
         profileViewModel.effectFlow.collectLatest { effect ->
@@ -52,8 +58,9 @@ fun ProfileScreen(
         onUpdateProfilePictureClicked = {
             showProfilePictureDialog = true
         },
-        onVerifyEmailClick = {
-            profileViewModel.handleIntent(ProfileUiIntent.SendEmailVerification)
+        onDonateClick = {
+            profileViewModel.handleIntent(ProfileUiIntent.LoadDonations)
+            showDonateDialog = true
         }
     )
     if (uiState.isLoading) {
@@ -80,6 +87,29 @@ fun ProfileScreen(
                 profileViewModel.handleIntent(ProfileUiIntent.Logout)
             })
     }
+
+    if (showDonateDialog) {
+        DonateDialog(
+            products = uiState.donationProducts,
+            isLoading = uiState.donationLoading,
+            onProductSelected = { product ->
+                showDonateDialog = false
+                activity?.let { profileViewModel.launchDonation(it, product) }
+            },
+            onDismiss = { showDonateDialog = false },
+        )
+    }
+
+    uiState.donationThanks?.let { thanks ->
+        ReportsDialog(
+            imgDialog = R.drawable.ic_vector_ok,
+            confirmButtonText = stringResource(R.string.btn_ok),
+            dialogSubTitle = thanks,
+            onConfirmation = {
+                profileViewModel.handleIntent(ProfileUiIntent.Error)
+            })
+    }
+
 
 
     if (showProfilePictureDialog) {

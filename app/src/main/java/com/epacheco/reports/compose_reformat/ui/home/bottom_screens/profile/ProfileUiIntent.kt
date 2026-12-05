@@ -7,5 +7,6 @@ sealed class ProfileUiIntent {
     data object SendEmailVerification : ProfileUiIntent()
     data class UploadProfileImage(val imageFile: File?) : ProfileUiIntent()
     data object Error : ProfileUiIntent()
+    data object LoadDonations : ProfileUiIntent()
 }
 
