@@ -5,5 +5,7 @@
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_icon_trans</item>
         <item name="android:windowBackground">#000</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>
 </resources>

@@ -10,12 +10,12 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 
 android {
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         namespace("com.epacheco.reports")
         applicationId "com.epacheco.reports"
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         versionCode 34
         versionName "2.0.1.041226"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

@@ -3,6 +3,8 @@ package com.epacheco.reports.compose_reformat.ui.home
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,7 +109,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
             }
 
 
-        }
+        },  contentWindowInsets = WindowInsets.navigationBars
     ) { innerPadding ->
         NavHost(
             navController,
