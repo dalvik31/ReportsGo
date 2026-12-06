@@ -2,6 +2,9 @@ package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.profile
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,6 +24,7 @@ import com.epacheco.reports.compose_reformat.general_components.dialogs.picture_
 import com.epacheco.reports.compose_reformat.model.user.UserInfoProfile
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import kotlinx.coroutines.flow.collectLatest
+import androidx.core.net.toUri
 
 
 @SuppressLint("StateFlowValueCalledInComposition")
@@ -61,6 +65,16 @@ fun ProfileScreen(
         onDonateClick = {
             profileViewModel.handleIntent(ProfileUiIntent.LoadDonations)
             showDonateDialog = true
+        },
+        onContactClick = {
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:eeph31@gmail.com")
+            }
+            try {
+                activity?.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                // Sin app de correo instalada: no hay nada que abrir.
+            }
         }
     )
     if (uiState.isLoading) {

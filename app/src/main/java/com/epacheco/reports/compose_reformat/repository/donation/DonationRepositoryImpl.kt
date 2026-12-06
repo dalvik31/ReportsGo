@@ -1,8 +1,8 @@
 package com.epacheco.reports.compose_reformat.repository.donation
 
-
 import android.app.Activity
 import android.content.Context
+import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -14,7 +14,6 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import com.epacheco.reports.compose_reformat.model.donation.DonationEvent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,6 +26,29 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
+/**
+ * FIX 5 dic 2026 — compras PENDING (pago lento):
+ *
+ * La prueba de $99 con "Tarjeta de prueba lenta" quedó en PENDING y Google
+ * la canceló a los 5 minutos ("no se confirmó"). Causa: el listener y
+ * consumePendingPurchases() solo atendían PURCHASED e ignoraban PENDING.
+ * Sin confirmar (acknowledge) la compra, Play la cancela/reembolsa: en
+ * pruebas a los pocos minutos, en producción a los 3 días.
+ *
+ * Cambios marcados con [FIX-PENDING]:
+ * 1. El listener ahora confirma (acknowledge) las compras PENDING y avisa
+ *    con DonationEvent.Pending para que la UI diga "pago pendiente".
+ * 2. consumePendingPurchases() también confirma las PENDING que encuentra
+ *    al re-consultar (por si el pago se completó con la app cerrada).
+ * 3. Al volverse PURCHASED se consume como antes (eso también confirma).
+ *
+ * Cómo aplicar: reemplaza el DonationRepositoryImpl.kt de tu proyecto con
+ * este archivo, agrega DonationEvent.Pending en DonationRepository.kt
+ * (ver DonationRepository-PENDING-FIX.kt) y la rama Pending en el
+ * ProfileViewModel (ver nota al final de este archivo). Luego re-prueba
+ * la donación de $99 con la tarjeta lenta, con la app abierta, y verifica
+ * que llegue el diálogo de "pago pendiente" y después el de gracias.
+ */
 @Singleton
 class DonationRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -39,8 +61,16 @@ class DonationRepositoryImpl @Inject constructor(
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 purchases?.forEach { purchase ->
-                    if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                        consumePurchase(purchase)
+                    when (purchase.purchaseState) {
+                        Purchase.PurchaseState.PURCHASED -> {
+                            consumePurchase(purchase)
+                        }
+                        // [FIX-PENDING] Antes se ignoraba: sin acknowledge,
+                        // Play cancela la compra pendiente.
+                        Purchase.PurchaseState.PENDING -> {
+                            acknowledgePendingPurchase(purchase)
+                        }
+                        else -> Unit
                     }
                 }
             }
@@ -114,6 +144,8 @@ class DonationRepositoryImpl @Inject constructor(
         return suspendCoroutine { continuation ->
             billingClient.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    // En Billing 9 el listener ya no entrega la lista directo:
+                    // viene dentro de QueryProductDetailsResult.
                     continuation.resume(Result.success(queryProductDetailsResult.productDetailsList))
                 } else {
                     continuation.resume(Result.failure(Exception(billingResult.debugMessage)))
@@ -140,9 +172,16 @@ class DonationRepositoryImpl @Inject constructor(
             .build()
         suspendCoroutine<Unit> { continuation ->
             billingClient.queryPurchasesAsync(params) { _, purchases ->
-                purchases
-                    .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                    .forEach { consumePurchase(it) }
+                purchases.forEach { purchase ->
+                    when (purchase.purchaseState) {
+                        Purchase.PurchaseState.PURCHASED -> consumePurchase(purchase)
+                        // [FIX-PENDING] También al re-consultar: si el pago
+                        // lento se aprobó con la app cerrada, la compra
+                        // llega aquí como PENDING y hay que confirmarla.
+                        Purchase.PurchaseState.PENDING -> acknowledgePendingPurchase(purchase)
+                        else -> Unit
+                    }
+                }
                 continuation.resume(Unit)
             }
         }
@@ -161,6 +200,26 @@ class DonationRepositoryImpl @Inject constructor(
         }
     }
 
+    // [FIX-PENDING] Confirmar una compra pendiente evita que Play la
+    // cancele/reembolse por falta de confirmación. No otorga nada todavía:
+    // el gracias y el consumo llegan cuando pase a PURCHASED.
+    private fun acknowledgePendingPurchase(purchase: Purchase) {
+        if (purchase.isAcknowledged) {
+            _events.tryEmit(DonationEvent.Pending(purchase.products.firstOrNull()))
+            return
+        }
+        val params = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+        billingClient.acknowledgePurchase(params) { billingResult ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                _events.tryEmit(DonationEvent.Pending(purchase.products.firstOrNull()))
+            } else {
+                _events.tryEmit(DonationEvent.Failed(billingResult.debugMessage))
+            }
+        }
+    }
+
     companion object {
         /**
          * IDs tal cual se crean en Play Console (productos de una sola vez).
@@ -170,3 +229,17 @@ class DonationRepositoryImpl @Inject constructor(
         val PRODUCT_IDS = listOf("donacion_29", "donacion_59", "donacion_99")
     }
 }
+
+/*
+ * Rama que falta en ProfileViewModel (init, junto a Thanks/Failed):
+ *
+ *   is DonationEvent.Pending -> {
+ *       _uiState.update {
+ *           it.copy(successMsg = "Tu pago está pendiente de confirmación, te avisamos cuando se complete.")
+ *       }
+ *   }
+ *
+ * ProfileUiState ya tiene successMsg (se usa en setErrorMsg), así que no
+ * hace falta agregar campo nuevo. Si prefieres un texto aparte, agrega un
+ * campo donationPending en ProfileUiState y muéstralo en DonateDialog.
+ */

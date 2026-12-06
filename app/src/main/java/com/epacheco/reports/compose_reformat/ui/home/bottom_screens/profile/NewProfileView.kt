@@ -47,7 +47,8 @@ fun ProfileView(
     userInfoProfile: UserInfoProfile?,
     onLogoutClick: () -> Unit,
     onUpdateProfilePictureClicked: (() -> Unit)? = null,
-    onDonateClick: (() -> Unit)? = null
+    onDonateClick: (() -> Unit)? = null,
+    onContactClick: (() -> Unit)? = null
 ) {
 
     Surface(color = Color.Transparent) {
@@ -179,6 +180,17 @@ fun ProfileView(
             Column {
                 ButtonItem(
                     modifier = Modifier.padding(horizontal = 24.dp),
+                    textButton = stringResource(R.string.lbl_contact),
+                    colorBackground = RedDark,
+                    textColor = White,
+                    iconTint = White,
+                    iconBtn = R.drawable.ic_mail,
+                ) {
+                    onContactClick?.invoke()
+                }
+                Spacer(modifier = Modifier.padding(vertical = 8.dp))
+                ButtonItem(
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     textButton = stringResource(R.string.lbl_donate),
                     colorBackground = RedDark,
                     textColor = White,
@@ -186,7 +198,7 @@ fun ProfileView(
                 ) {
                     onDonateClick?.invoke()
                 }
-
+                Spacer(modifier = Modifier.padding(vertical = 8.dp))
                 ButtonItem(
                     modifier =
                         Modifier

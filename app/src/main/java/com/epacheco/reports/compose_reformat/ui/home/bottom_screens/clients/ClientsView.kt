@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -55,7 +56,7 @@ fun ClientsView(
 ) {
     val state = rememberPullToRefreshState()
 
-    Column {
+    Column(modifier = Modifier.fillMaxSize()) {
         Header(
             text = stringResource(R.string.title_clients),
             backgroundToolbar = Color.Transparent,
@@ -82,6 +83,9 @@ fun ClientsView(
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         PullToRefreshBox(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
             isRefreshing = isRefreshing,
             state = state,
             onRefresh = { onRefresh?.invoke() },

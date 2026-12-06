@@ -3,7 +3,9 @@ package com.epacheco.reports.compose_reformat.ui.home
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -50,18 +52,21 @@ import com.epacheco.reports.compose_reformat.utils.extensions.fromPath
 import kotlin.reflect.typeOf
 import com.epacheco.reports.compose_reformat.utils.Constants
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(onNavigateToRegister: () -> Unit) {
     val navController = rememberNavController()
     val items = BottomHomeNavigationItem().bottomNavigationItems()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val imeVisible = WindowInsets.isImeVisible
+
     val showBottomBar = currentRoute?.fromPath() in listOf(
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.MainOrdersBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.ClientBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.ProductBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.SaleBottomHomeRoute",
-    )
+    ) && !imeVisible
 
 
 
@@ -109,7 +114,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
             }
 
 
-        },  contentWindowInsets = WindowInsets.navigationBars
+        }, contentWindowInsets = WindowInsets.navigationBars
     ) { innerPadding ->
         NavHost(
             navController,
@@ -124,7 +129,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                             BottomHomeRoutes.ProfileBottomHomeRoute
                         )
                     },
-                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain, dateOrderMain->
+                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain, dateOrderMain ->
                         navController.navigate(
                             BottomHomeRoutes.DetailMainOrdersBottomHomeRoute(
                                 mainOrderId,
@@ -420,7 +425,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                     mainOrderId = orderMainRoute.idOrderMain,
                     orderSeason = orderMainRoute.orderSeason,
                     nameOrderMain = orderMainRoute.nameOrderMain,
-                    dateOrderMain =orderMainRoute.dateOrderMain ,
+                    dateOrderMain = orderMainRoute.dateOrderMain,
 
 
                     onNavigateToCreateOrder = { mainOrderId, orderSeason ->

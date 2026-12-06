@@ -638,6 +638,7 @@
     <string name="lbl_send_email_to_verified_success"><![CDATA[<b>Correo de verificación enviado</b><br><br>Si tu correo es válido, recibiras un mensaje con instrucciones para continuar.<br><br>Por seguridad, cerraremos tu sesión.<br><br><b>Podras iniciar sesión nuevamente en cualquier momento.</b>]]></string>
     <string name="version_app">Versión:</string>
     <string name="lbl_donate">Donar</string>
+    <string name="lbl_contact">Contáctame</string>
     <string name="donate_title">Apoya a ReportsGo</string>
     <string name="donate_subtitle">Tu apoyo ayuda a seguir mejorando la app. Elige un monto:</string>
     <string name="donate_thanks">¡Gracias por tu apoyo! Cada donación ayuda a que ReportsGo siga creciendo.</string>
