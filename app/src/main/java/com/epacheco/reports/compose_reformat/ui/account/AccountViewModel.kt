@@ -1,5 +1,6 @@
 package com.epacheco.reports.compose_reformat.ui.account
 
+import androidx.credentials.GetCredentialResponse
 import androidx.lifecycle.viewModelScope
 import com.epacheco.reports.compose_reformat.domain.user.supabase.SignInUseCase
 import com.epacheco.reports.compose_reformat.domain.user.supabase.SignInWithGoogleUseCase
@@ -7,6 +8,7 @@ import com.epacheco.reports.compose_reformat.domain.user.supabase.SignUpUseCase
 import com.epacheco.reports.compose_reformat.repository.auth.supabase.AuthenticationRepository
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import com.epacheco.reports.compose_reformat.utils.Validations
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +21,7 @@ import javax.inject.Inject
 class AccountViewModel @Inject constructor(
     private val signUpUseCase: SignUpUseCase,
     private val signInUseCase: SignInUseCase,
-    private val authenticationRepository: AuthenticationRepository
+    private val signInWithGoogleUseCase: SignInWithGoogleUseCase
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
@@ -37,7 +39,7 @@ class AccountViewModel @Inject constructor(
             AccountUiIntent.ChangePassword -> navigateToPassword()
             AccountUiIntent.SignIn -> onSignIn()
             AccountUiIntent.HideMsgError -> setErrorMsg()
-            is AccountUiIntent.GoogleSignIn -> onGoogleSignIn()
+            is AccountUiIntent.GoogleSignIn -> onGoogleSignIn(intent.getCredentialResponse)
         }
     }
 
@@ -91,20 +93,34 @@ class AccountViewModel @Inject constructor(
         }
     }
 
-
-    fun onGoogleSignIn() {
+    fun onGoogleSignIn(response: GetCredentialResponse) {
         viewModelScope.launch {
-            when (val result = authenticationRepository.signInWithGoogle()) {
-                is SignInWithGoogleUseCase.Output.Success -> {}
+            loading(true)
+            val idToken = try {
+                if (response.credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    setErrorMsg("No se pudo obtener la cuenta de Google")
+                    loading(false)
+                    return@launch
+                }
+                GoogleIdTokenCredential.createFrom(response.credential.data).idToken
+            } catch (e: Exception) {
+                setErrorMsg("No se pudo obtener la cuenta de Google")
+                loading(false)
+                return@launch
+            }
+
+            when (val result = signInWithGoogleUseCase.execute(SignInWithGoogleUseCase.Input(idToken))) {
+                is SignInWithGoogleUseCase.Output.Success -> {
+                    navigateToHome()
+                }
 
                 is SignInWithGoogleUseCase.Output.Failure -> {
-                    setErrorMsg(result.exception.message)
+                    setErrorMsg(result.exception.message ?: "No se pudo iniciar sesión con Google")
                 }
             }
             loading(false)
         }
     }
-
 
     private fun navigateToPassword() {
         viewModelScope.launch {

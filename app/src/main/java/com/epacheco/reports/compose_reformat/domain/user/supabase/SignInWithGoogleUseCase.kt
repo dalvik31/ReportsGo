@@ -4,7 +4,7 @@ import io.github.jan.supabase.auth.user.UserInfo
 
 interface SignInWithGoogleUseCase :
     UseCase<SignInWithGoogleUseCase.Input, SignInWithGoogleUseCase.Output> {
-    class Input
+    data class Input(val idToken: String)
     sealed class Output {
         data object Success : Output()
         data class Failure(val exception: Exception) : Output()

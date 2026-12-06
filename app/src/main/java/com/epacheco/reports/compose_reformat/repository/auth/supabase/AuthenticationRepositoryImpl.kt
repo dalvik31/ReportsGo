@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import javax.inject.Inject
 import kotlin.time.ExperimentalTime
 
@@ -92,10 +93,20 @@ class AuthenticationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun signInWithGoogle(): SignInWithGoogleUseCase.Output {
+    override suspend fun signInWithGoogle(idToken: String): SignInWithGoogleUseCase.Output {
         return try {
-            auth.signInWith(Google)
-            return SignInWithGoogleUseCase.Output.Success
+            // Inicio nativo: el token ya viene de Credential Manager, sin navegador.
+            auth.signInWith(IDToken) {
+                this.idToken = idToken
+                provider = Google
+            }
+            val currentUser = auth.currentUserOrNull()
+
+            if (currentUser != null) {
+                SignInWithGoogleUseCase.Output.Success
+            } else {
+                SignInWithGoogleUseCase.Output.Failure(Exception("No se pudo iniciar sesión con Google"))
+            }
         } catch (e: Exception) {
             SignInWithGoogleUseCase.Output.Failure(e)
         }

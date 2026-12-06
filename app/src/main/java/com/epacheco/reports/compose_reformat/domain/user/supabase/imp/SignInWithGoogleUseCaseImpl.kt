@@ -11,7 +11,7 @@ class SignInWithGoogleUseCaseImpl @Inject constructor(
 ) : SignInWithGoogleUseCase {
     override suspend fun execute(input: SignInWithGoogleUseCase.Input): SignInWithGoogleUseCase.Output {
         return withContext(Dispatchers.IO) {
-            authenticationRepository.signInWithGoogle()
+            authenticationRepository.signInWithGoogle(input.idToken)
         }
     }
 }

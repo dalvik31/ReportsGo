@@ -13,7 +13,7 @@ interface AuthenticationRepository {
     suspend fun currentUser(): CurrentUserUseCase.Output
     suspend fun signIn(email: String, password: String): SignInUseCase.Output
     suspend fun signUp(email: String, password: String): SignUpUseCase.Output
-    suspend fun signInWithGoogle(): SignInWithGoogleUseCase.Output
+    suspend fun signInWithGoogle(idToken: String): SignInWithGoogleUseCase.Output
     suspend fun exchangeCodeForSession(code: String): Result<Unit>
     suspend fun verifyEmail(tokenHash: String): Result<Unit>
     suspend fun signOut(): SignOutUseCase.Output
