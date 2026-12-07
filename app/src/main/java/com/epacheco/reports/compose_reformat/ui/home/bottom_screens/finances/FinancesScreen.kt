@@ -24,7 +24,7 @@ fun FinancesScreen(
     val uiState by financesViewModel.uiState.collectAsState()
 
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(initialDate, finalDate) {
         if (!initialDate.isNullOrEmpty() && !finalDate.isNullOrEmpty()) {
             financesViewModel.handleIntent(FinancesUiIntent.SetInitialDate(initialDate))
             financesViewModel.handleIntent(FinancesUiIntent.SetFinalDate(finalDate))
@@ -32,6 +32,10 @@ fun FinancesScreen(
         }
         financesViewModel.handleIntent(FinancesUiIntent.LoadFinancesItems)
     }
+
+    val displayFinalDateMillis =
+        finalDate?.toLongOrNull()?.minus(86_400_000L)
+            ?: System.currentTimeMillis()
 
     FinancesView(
         orderMainMainList = uiState.financesList,
@@ -42,11 +46,11 @@ fun FinancesScreen(
         onBackPressed = {
             onBackPressed?.invoke()
         },
-        initialDate = DateUtils.dateFormat(
+        initialDate = DateUtils.dateFormatLocal(
             initialDate.toString().ifEmpty { System.currentTimeMillis().toString() },
             DateUtils.FORMAT_DATE3
         ),
-        finalDate = DateUtils.dateFormat(
+        finalDate = DateUtils.dateFormatLocal(
             finalDate.toString().ifEmpty { System.currentTimeMillis().toString() },
             DateUtils.FORMAT_DATE3
         ),

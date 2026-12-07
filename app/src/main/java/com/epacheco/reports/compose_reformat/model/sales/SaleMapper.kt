@@ -2,6 +2,7 @@ package com.epacheco.reports.compose_reformat.model.sales
 
 import com.epacheco.reports.compose_reformat.model.Finances.PaymentType
 import com.epacheco.reports.compose_reformat.model.sales.Sale
+import com.epacheco.reports.compose_reformat.utils.DateUtils
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -9,7 +10,10 @@ import java.util.UUID
 
 /** DTO -> dominio (para devolver a los casos de uso y a la UI, sin cambios). */
 fun SaleDto.toDomain(): Sale = Sale(
-    saleId = saleDateDisplay,
+    saleId = DateUtils.dateFormatLocal(
+        saleDate.toString(),
+        DateUtils.FORMAT_DATE1
+    ),
     imgProduct = imgProduct,
     productPriceBuy = productPriceBuy,
     productPriceSale = productPriceSale,

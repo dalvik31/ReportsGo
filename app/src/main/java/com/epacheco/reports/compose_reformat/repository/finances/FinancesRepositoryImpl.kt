@@ -45,6 +45,7 @@ class FinancesRepositoryImpl @Inject constructor(
                         eq("user_id", uid)
                         gte("sale_date", initialMillis)
                         lte("sale_date", finalMillis)
+                        lt("sale_date", finalMillis)
                     }
                     order("sale_date", Order.ASCENDING)
                 }.decodeList<SaleDto>()

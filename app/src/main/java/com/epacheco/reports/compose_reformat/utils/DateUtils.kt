@@ -58,6 +58,13 @@ object DateUtils {
         }
     }
 
+    fun dateFormatLocal(timestamp: String, format: String): String {
+        val millis = timestamp.toLongOrNull() ?: return ""
+        return Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern(format, Locale.getDefault()))
+    }
+
 
     fun now() = Calendar.getInstance().time.time
 
