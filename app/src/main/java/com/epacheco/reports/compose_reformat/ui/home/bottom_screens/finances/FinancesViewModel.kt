@@ -33,7 +33,11 @@ class FinancesViewModel @Inject constructor(private val getUserFinancesUseCase: 
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             loading(true)
-
+            _uiState.value = _uiState.value.copy(
+                financesList = emptyList(),
+                errorMessage = null,
+                isLoading = true
+            )
             val financesItemsResponses = getUserFinancesUseCase.invoke(
                 uiState.value.initialDate,
                 uiState.value.finalDate

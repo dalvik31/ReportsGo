@@ -129,8 +129,8 @@ fun ClientsView(
                         val isGeneric = client.id == Constants.ID_GENERIC_SALES
 
                         ClientCompactItem(
-                            text = clientName,
-                            contentText = if (isGeneric) genericTotalSold.toCurrencyFormat() else client.debt.toCurrencyFormat(),
+                            text = if(isGeneric) stringResource(R.string.client_generic_name) else clientName,
+                            contentText = if (isGeneric) null else client.debt.toCurrencyFormat(),
                             contentTextColor = if (isGeneric) GreenColor else null,
                             secondaryText = client.phone.ifEmpty { null },
                             onClick = {

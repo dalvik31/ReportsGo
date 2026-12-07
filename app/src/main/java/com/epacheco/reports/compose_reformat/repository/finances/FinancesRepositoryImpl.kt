@@ -49,8 +49,10 @@ class FinancesRepositoryImpl @Inject constructor(
                     order("sale_date", Order.ASCENDING)
                 }.decodeList<SaleDto>()
             }
-            Resource.Success(dtos.map { it.toDomain() })
-        } catch (e: Exception) {
+            Resource.Success(
+                dtos.filter { it.saleDate in initialMillis..<finalMillis }
+                    .map { it.toDomain() }
+            )        } catch (e: Exception) {
             Resource.Failure(e)
         }
     }

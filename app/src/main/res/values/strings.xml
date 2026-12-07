@@ -573,6 +573,7 @@
     <string name="permission_contacts_settings_product_title">Es necesario permitir el acceso a los contactos para poder obtener la información del usuario</string>
     <string name="client_debt_without_concept">Sin concepto</string>
     <string name="change_client">Cambiar cliente</string>
+    <string name="client_generic_name">Cliente para ventas</string>
     <string name="client_limit_info">Podras cambiar el limite de credito en cualquier momento.</string>
 
 
