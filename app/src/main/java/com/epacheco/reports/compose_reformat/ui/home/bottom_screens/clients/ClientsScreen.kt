@@ -13,16 +13,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import coil3.annotation.InternalCoilApi
-import coil3.request.GlobalLifecycle.currentState
 import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.general_components.CheckPermission
 import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.epacheco.reports.compose_reformat.utils.extensions.gotoApplicationContact
-
-@OptIn(InternalCoilApi::class)
+import com.epacheco.reports.compose_reformat.model.clients.Client
+import com.epacheco.reports.compose_reformat.utils.Constants
 @Composable
 fun ClientsScreen(
     clientsViewModel: ClientsViewModel = hiltViewModel<ClientsViewModel>(),
@@ -38,9 +35,7 @@ fun ClientsScreen(
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        if (currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            clientsViewModel.handleIntent(ClientUiIntent.LoadClients())
-        }
+        clientsViewModel.handleIntent(ClientUiIntent.LoadClients())
     }
 
     uiState.errorMessage?.let { msgError ->
@@ -52,8 +47,19 @@ fun ClientsScreen(
                 clientsViewModel.handleIntent(ClientUiIntent.Error())
             })
     }
+    val listToShow = if (!isSelectableClient && uiState.clientName.isEmpty()) {
+        listOf(
+            Client(
+                id = Constants.ID_GENERIC_SALES,
+                name = Constants.ID_GENERIC_SALES
+            )
+        ) + uiState.listClients
+    } else {
+        uiState.listClients
+    }
+
     ClientsView(
-        uiState.listClients,
+        listToShow,
         onNavigateToProfile = { onNavigateToProfile?.invoke() },
         onClientSelected = { client ->
             if (isSelectableClient) {
@@ -78,7 +84,8 @@ fun ClientsScreen(
             clientsViewModel.onPhoneClientChanged(it)
             showPhoneDialog = true
             Log.e("phoneClick", "ClientsScreen: ${it}")
-        }
+        },
+        genericTotalSold = uiState.genericTotalSold
     )
 
     if (showPhoneDialog) {

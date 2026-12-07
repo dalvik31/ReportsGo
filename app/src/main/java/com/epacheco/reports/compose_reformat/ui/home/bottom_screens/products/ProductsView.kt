@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -50,7 +51,7 @@ fun ProductsView(
 ) {
     val state = rememberPullToRefreshState()
 
-    Column {
+    Column(modifier = Modifier.fillMaxSize()) {
         Header(
             text = stringResource(R.string.title_products),
             textColor = MaterialTheme.colorScheme.primary,
@@ -76,6 +77,9 @@ fun ProductsView(
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         PullToRefreshBox(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
             isRefreshing = isRefreshing,
             state = state,
             onRefresh = { onRefresh?.invoke() },

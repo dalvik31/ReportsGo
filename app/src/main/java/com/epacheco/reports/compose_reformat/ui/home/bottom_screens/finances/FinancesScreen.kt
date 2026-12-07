@@ -7,14 +7,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import coil3.annotation.InternalCoilApi
-import coil3.request.GlobalLifecycle.currentState
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.epacheco.reports.compose_reformat.utils.DateUtils
 
 
-@OptIn(InternalCoilApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FinancesScreen(
     financesViewModel: FinancesViewModel = hiltViewModel<FinancesViewModel>(),
@@ -27,17 +24,18 @@ fun FinancesScreen(
     val uiState by financesViewModel.uiState.collectAsState()
 
 
-    LaunchedEffect(Unit) {
-        if (currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            if (!initialDate.isNullOrEmpty() && !finalDate.isNullOrEmpty()) {
-                financesViewModel.handleIntent(FinancesUiIntent.SetInitialDate(initialDate))
-                financesViewModel.handleIntent(FinancesUiIntent.SetFinalDate(finalDate))
-
-            }
-            financesViewModel.handleIntent(FinancesUiIntent.LoadFinancesItems)
+    LaunchedEffect(initialDate, finalDate) {
+        if (!initialDate.isNullOrEmpty() && !finalDate.isNullOrEmpty()) {
+            financesViewModel.handleIntent(FinancesUiIntent.SetInitialDate(initialDate))
+            financesViewModel.handleIntent(FinancesUiIntent.SetFinalDate(finalDate))
 
         }
+        financesViewModel.handleIntent(FinancesUiIntent.LoadFinancesItems)
     }
+
+    val displayFinalDateMillis =
+        finalDate?.toLongOrNull()?.minus(86_400_000L)
+            ?: System.currentTimeMillis()
 
     FinancesView(
         orderMainMainList = uiState.financesList,
@@ -48,12 +46,12 @@ fun FinancesScreen(
         onBackPressed = {
             onBackPressed?.invoke()
         },
-        initialDate = DateUtils.dateFormat(
+        initialDate = DateUtils.dateFormatLocal(
             initialDate.toString().ifEmpty { System.currentTimeMillis().toString() },
             DateUtils.FORMAT_DATE3
         ),
-        finalDate = DateUtils.dateFormat(
-            finalDate.toString().ifEmpty { System.currentTimeMillis().toString() },
+        finalDate = DateUtils.dateFormatLocal(
+            displayFinalDateMillis.toString(),
             DateUtils.FORMAT_DATE3
         ),
         onSelectDatePressed = {

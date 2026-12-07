@@ -2,30 +2,30 @@ package com.epacheco.reports.compose_reformat.ui.account
 
 import androidx.credentials.GetCredentialResponse
 import androidx.lifecycle.viewModelScope
-import com.epacheco.reports.compose_reformat.ReportsApp
-import com.epacheco.reports.compose_reformat.domain.user.SigInUserWithEmailAndPasswordUseCase
-import com.epacheco.reports.compose_reformat.domain.user.SigInUserWithGoogleUseCase
-import com.epacheco.reports.compose_reformat.domain.user.SignUpUseCase
-import com.epacheco.reports.compose_reformat.firebase.Resource
+import com.epacheco.reports.compose_reformat.domain.user.supabase.SignInUseCase
+import com.epacheco.reports.compose_reformat.domain.user.supabase.SignInWithGoogleUseCase
+import com.epacheco.reports.compose_reformat.domain.user.supabase.SignUpUseCase
+import com.epacheco.reports.compose_reformat.repository.auth.supabase.AuthenticationRepository
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import com.epacheco.reports.compose_reformat.utils.Validations
-import com.epacheco.reports.compose_reformat.utils.extensions.getTranslateFireBaseErrorMsg
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountViewModel @Inject constructor(
-    private val sigInUserWithEmailAndPasswordUseCase: SigInUserWithEmailAndPasswordUseCase,
-    private val sigInUserWithGoogleUseCase: SigInUserWithGoogleUseCase,
     private val signUpUseCase: SignUpUseCase,
-    private val app: ReportsApp
-) : BaseViewModel() {
+    private val signInUseCase: SignInUseCase,
+    private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
+    private val authenticationRepository: AuthenticationRepository
 
+) : BaseViewModel() {
     private val _uiState = MutableStateFlow(AccountUiState())
     val uiState: StateFlow<AccountUiState> = _uiState
 
@@ -37,32 +37,14 @@ class AccountViewModel @Inject constructor(
 
     fun handleIntent(intent: AccountUiIntent) {
         when (intent) {
-            AccountUiIntent.SignUp -> doSignUp()
+            AccountUiIntent.SignUp -> onSignUp()
             AccountUiIntent.ChangePassword -> navigateToPassword()
-            AccountUiIntent.SignIn -> doSignIn()
+            AccountUiIntent.SignIn -> onSignIn()
             AccountUiIntent.HideMsgError -> setErrorMsg()
-            is AccountUiIntent.GoogleSignIn -> googleSignIn(intent.getCredentialResponse)
+            AccountUiIntent.HideMsgInfo -> setInfoMsg(null)
+            AccountUiIntent.ResendConfirmation -> onResendConfirmation()
+            is AccountUiIntent.GoogleSignIn -> onGoogleSignIn(intent.getCredentialResponse)
         }
-    }
-
-    private fun googleSignIn(credentialResponse: GetCredentialResponse) {
-        loading(true)
-        viewModelScope.launch {
-            try {
-                when (val signInResponse = sigInUserWithGoogleUseCase(credentialResponse)) {
-                    is Resource.Failure -> setErrorMsg(
-                        signInResponse.exception.message?.getTranslateFireBaseErrorMsg(
-                            app
-                        )
-                    )
-
-                    is Resource.Success -> navigateToHome()
-                }
-            } catch (e: Throwable) {
-                e.printStackTrace()
-            }
-        }
-        loading(false)
     }
 
     fun onValueLoginChanged(email: String, password: String) {
@@ -71,35 +53,143 @@ class AccountViewModel @Inject constructor(
             Validations.validateEmailAndPassword(email = email, password = password)
     }
 
-    private fun doSignIn() = viewModelScope.launch {
-        loading(true)
-        when (val signInResponse =
-            sigInUserWithEmailAndPasswordUseCase(_uiState.value.email, _uiState.value.password)) {
-            is Resource.Failure -> setErrorMsg(
-                signInResponse.exception.message?.getTranslateFireBaseErrorMsg(
-                    app
+    private fun onSignIn() {
+        viewModelScope.launch {
+            loading(true)
+            val result = signInUseCase.execute(
+                SignInUseCase.Input(
+                    email = _uiState.value.email,
+                    password = _uiState.value.password
                 )
             )
+            when (result) {
+                is SignInUseCase.Output.Success -> {
+                    navigateToHome()
+                }
 
-            is Resource.Success -> navigateToHome()
+                is SignInUseCase.Output.Failure -> {
+                    val message = friendlyAuthMessage(result.exception)
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = message,
+                            infoMessage = null,
+                            showResendAction = result.exception.message
+                                ?.contains("Email not confirmed", ignoreCase = true) == true
+                        )
+                    }
+                }
+            }
+            loading(false)
         }
-        loading(false)
     }
 
-    private fun doSignUp() = viewModelScope.launch {
-        loading(true)
-        when (val signInResponse = signUpUseCase(_uiState.value.email, _uiState.value.password)) {
-            is Resource.Failure -> setErrorMsg(
-                signInResponse.exception.message?.getTranslateFireBaseErrorMsg(
-                    app
+    fun onSignUp() {
+        viewModelScope.launch {
+            loading(true)
+            val result = signUpUseCase.execute(
+                SignUpUseCase.Input(
+                    email = _uiState.value.email,
+                    password = _uiState.value.password
                 )
             )
+            when (result) {
+                is SignUpUseCase.Output.Success -> {
+                    navigateToHome()
+                }
 
-            is Resource.Success -> navigateToHome()
+                is SignUpUseCase.Output.ConfirmationRequired -> {
+                    setInfoMsg("Cuenta creada. Te enviamos un correo de confirmación a ${_uiState.value.email}. Ábrelo para activar tu cuenta y entrar.")
+                }
 
+                is SignUpUseCase.Output.Failure -> {
+                    setErrorMsg(friendlyAuthMessage(result.exception))
+                }
+            }
+            loading(false)
         }
-        loading(false)
     }
+
+    fun onResendConfirmation() {
+        viewModelScope.launch {
+            loading(true)
+            val email = _uiState.value.email
+            authenticationRepository.resendConfirmationEmail(email).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = null,
+                            showResendAction = false,
+                            infoMessage = "Listo, reenviamos el correo a $email. Revisa tu bandeja (y el spam)."
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    setErrorMsg(friendlyAuthMessage(e as? Exception))
+                }
+            )
+            loading(false)
+        }
+    }
+
+    private fun setInfoMsg(message: String?) {
+        _uiState.update {
+            it.copy(
+                infoMessage = message,
+                errorMessage = if (message != null) null else it.errorMessage,
+                showResendAction = if (message != null) false else it.showResendAction
+            )
+        }
+    }
+
+    private fun friendlyAuthMessage(exception: Exception?): String {
+        val raw = exception?.message.orEmpty()
+        val lower = raw.lowercase()
+        return when {
+            "email not confirmed" in lower ->
+                "Tu correo aún no está confirmado. Revisa tu bandeja (y el spam) o reenvía el correo."
+            "invalid login credentials" in lower ->
+                "Correo o contraseña incorrectos."
+            "user already registered" in lower ->
+                "Ese correo ya tiene cuenta. Inicia sesión con tu contraseña."
+            "password should be at least 6" in lower ->
+                "La contraseña debe tener al menos 6 caracteres."
+            "invalid email" in lower ->
+                "Ese correo no es válido. Revísalo e inténtalo de nuevo."
+            raw.isBlank() -> "No se pudo completar. Inténtalo de nuevo."
+            else -> raw
+        }
+    }
+
+
+    fun onGoogleSignIn(response: GetCredentialResponse) {
+        viewModelScope.launch {
+            loading(true)
+            val idToken = try {
+                if (response.credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    setErrorMsg("No se pudo obtener la cuenta de Google")
+                    loading(false)
+                    return@launch
+                }
+                GoogleIdTokenCredential.createFrom(response.credential.data).idToken
+            } catch (e: Exception) {
+                setErrorMsg("No se pudo obtener la cuenta de Google")
+                loading(false)
+                return@launch
+            }
+
+            when (val result = signInWithGoogleUseCase.execute(SignInWithGoogleUseCase.Input(idToken))) {
+                is SignInWithGoogleUseCase.Output.Success -> {
+                    navigateToHome()
+                }
+
+                is SignInWithGoogleUseCase.Output.Failure -> {
+                    setErrorMsg(result.exception.message ?: "No se pudo iniciar sesión con Google")
+                }
+            }
+            loading(false)
+        }
+    }
+
 
     private fun navigateToPassword() {
         viewModelScope.launch {
@@ -115,7 +205,13 @@ class AccountViewModel @Inject constructor(
 
 
     override fun setErrorMsg(msgError: String?) {
-        _uiState.value = _uiState.value.copy(errorMessage = msgError)
+        _uiState.update {
+            it.copy(
+                errorMessage = msgError,
+                infoMessage = if (msgError != null) null else it.infoMessage,
+                showResendAction = if (msgError == null) false else it.showResendAction
+            )
+        }
     }
 
     override fun loading(showLoading: Boolean) {

@@ -7,6 +7,7 @@ sealed class OrdersMainUiEffect {
         val orderMainId: String,
         val orderSeason: Season?,
         val orderNameMain: String,
+        val dateOrderMain: String,
         val progressList: Float
     ) :
         OrdersMainUiEffect()

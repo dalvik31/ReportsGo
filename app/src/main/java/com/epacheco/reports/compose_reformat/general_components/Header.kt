@@ -2,6 +2,7 @@ package com.epacheco.reports.compose_reformat.general_components
 
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -76,6 +77,7 @@ fun Header(
     }
 
     TopAppBar(
+        windowInsets = WindowInsets(0, 0, 0, 0),
         title = {
             text?.let {
                 Text(

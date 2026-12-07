@@ -52,6 +52,7 @@ fun OrdersScreen(
     onNavigateToCreateMainOrder: ((List<Order>, String) -> Unit)? = null,
     onNavigateToEditOrder: ((String, String) -> Unit)? = null,
     mainOrderId: String,
+    dateOrderMain: String,
     orderSeason: Season?,
     nameOrderMain: String,
     clientId: String? = null
@@ -88,7 +89,7 @@ fun OrdersScreen(
         orderList = uiState.orders,
         showImgEmptyList = uiState.showImgEmptyList,
         nameOrderMain = nameOrderMain,
-        mainOrderId = mainOrderId,
+        dateOrderMain = dateOrderMain,
         onBackPressed = { onBackPressed?.invoke() },
         onCreateOrderClick = {
             onNavigateToCreateOrder?.invoke(mainOrderId, orderSeason)

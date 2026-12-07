@@ -8,6 +8,7 @@ import com.epacheco.reports.compose_reformat.domain.clients.UpdateBalanceClientU
 import com.epacheco.reports.compose_reformat.domain.sales.CreateSaleUseCase
 import com.epacheco.reports.compose_reformat.firebase.Resource
 import com.epacheco.reports.compose_reformat.model.Finances.PaymentType
+import com.epacheco.reports.compose_reformat.domain.sales.CreateAbonoUseCase
 import com.epacheco.reports.compose_reformat.model.sales.Sale
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import com.epacheco.reports.compose_reformat.utils.DateUtils
@@ -23,8 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DetailClientViewModel @Inject constructor(
     private val getClientDetailUseCase: GetClientDetailUseCase,
-    private val updateBalanceClientUseCase: UpdateBalanceClientUseCase,
-    private val createSaleUseCase: CreateSaleUseCase,
+    private val createAbonoUseCase: CreateAbonoUseCase,
     private val app: ReportsApp
 ) :
     BaseViewModel() {
@@ -86,52 +86,32 @@ class DetailClientViewModel @Inject constructor(
             return@launch
         }
         loading(true)
-        val currentDebt = (_uiState.value.client?.debt) ?: 0.0
-        var newDebt = currentDebt - (_uiState.value.clientAmount.toDouble())
-        when (val clientUpdateDebtResponse =
-            updateBalanceClientUseCase(clientId, newDebt = newDebt)) {
-
-            is Resource.Success -> {
-                val saleId = DateUtils.now().toString()
-                when (val createSaleResponse =
-                    createSaleUseCase(
-                        saleDetail = Sale(
-                            saleId = DateUtils.dateFormat(saleId, DateUtils.FORMAT_DATE1),
-                            idClient = clientId,
-                            saleConcept = _uiState.value.clientConcept.ifEmpty { app.getString(R.string.client_debt_without_concept) },
-                            paymentType = PaymentType.PAY,
-                            productPriceSale = _uiState.value.clientAmount.toDouble(),
-                            productPriceBuy = 0.0,
-                            saleDate = saleId,
-                            productName = _uiState.value.clientConcept.ifEmpty { app.getString(R.string.client_debt_without_concept) },
-                            nameClient = uiState.value.client?.name ?: "",
-                        )
-                    )) {
-                    is Resource.Success -> {
-                        _uiState.update {
-                            it.copy(
-                                successMessage = R.string.msg_client_amount_update_success,
-                                clientAmount = "",
-                                clientConcept = ""
-                            )
-                        }
-                        getClient(clientId)
-                    }
-
-                    is Resource.Failure -> {
-                        _uiState.update {
-                            it.copy(
-                                errorMessage = createSaleResponse.exception.message
-                            )
-                        }
-                    }
-                }
+        val amount = _uiState.value.clientAmount.toDoubleOrNull()
+        if (amount == null) {
+            _uiState.update {
+                it.copy(errorMessage = "Ingresa un monto válido")
             }
-
+            loading(false)
+            return@launch
+        }
+        val concept = _uiState.value.clientConcept.ifEmpty {
+            app.getString(R.string.client_debt_without_concept)
+        }
+        when (val response = createAbonoUseCase(clientId, amount, concept)) {
+            is Resource.Success -> {
+                _uiState.update {
+                    it.copy(
+                        successMessage = R.string.msg_client_amount_update_success,
+                        clientAmount = "",
+                        clientConcept = ""
+                    )
+                }
+                getClient(clientId)
+            }
             is Resource.Failure -> {
                 _uiState.update {
                     it.copy(
-                        errorMessage = clientUpdateDebtResponse.exception.message
+                        errorMessage = response.exception.message
                     )
                 }
             }

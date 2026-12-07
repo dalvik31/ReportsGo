@@ -10,5 +10,7 @@ sealed class AccountUiIntent {
     data object SignUp : AccountUiIntent()
     data object ChangePassword : AccountUiIntent()
     data object HideMsgError : AccountUiIntent()
+    data object HideMsgInfo : AccountUiIntent()
+    data object ResendConfirmation : AccountUiIntent()
 }
 

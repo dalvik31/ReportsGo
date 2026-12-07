@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -32,7 +34,9 @@ import com.epacheco.reports.compose_reformat.general_components.ClientCompactIte
 import com.epacheco.reports.compose_reformat.general_components.Header
 import com.epacheco.reports.compose_reformat.general_components.SearchBarElement
 import com.epacheco.reports.compose_reformat.model.clients.Client
+import com.epacheco.reports.compose_reformat.ui.theme.GreenColor
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
+import com.epacheco.reports.compose_reformat.utils.Constants
 import com.epacheco.reports.compose_reformat.utils.extensions.initials
 import com.epacheco.reports.compose_reformat.utils.extensions.toCurrencyFormat
 
@@ -40,6 +44,7 @@ import com.epacheco.reports.compose_reformat.utils.extensions.toCurrencyFormat
 @Composable
 fun ClientsView(
     clientsList: List<Client> = emptyList(),
+    genericTotalSold: Double = 0.0,
     onClientSelected: (Client) -> Unit = {},
     isRefreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
@@ -51,7 +56,7 @@ fun ClientsView(
 ) {
     val state = rememberPullToRefreshState()
 
-    Column {
+    Column(modifier = Modifier.fillMaxSize()) {
         Header(
             text = stringResource(R.string.title_clients),
             backgroundToolbar = Color.Transparent,
@@ -78,6 +83,9 @@ fun ClientsView(
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
         PullToRefreshBox(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
             isRefreshing = isRefreshing,
             state = state,
             onRefresh = { onRefresh?.invoke() },
@@ -118,16 +126,22 @@ fun ClientsView(
                     items(clientsList) { client ->
 
                         val clientName = client.name.plus(" ").plus(client.lastNanme)
+                        val isGeneric = client.id == Constants.ID_GENERIC_SALES
+
                         ClientCompactItem(
-                            text = clientName,
-                            contentText = client.debt.toCurrencyFormat(),
+                            text = if(isGeneric) stringResource(R.string.client_generic_name) else clientName,
+                            contentText = if (isGeneric) null else client.debt.toCurrencyFormat(),
+                            contentTextColor = if (isGeneric) GreenColor else null,
                             secondaryText = client.phone.ifEmpty { null },
                             onClick = {
                                 onClientSelected.invoke(client)
                             },
                             onLongClick = {
                                 onNavigateToCreateClient?.invoke(client.id)
-                            }, avatarLetters = clientName.initials(),
+                            },
+                            avatarLetters = if (isGeneric) null else clientName.initials(),
+                            avatarIcon = if (isGeneric) ImageVector.vectorResource(R.drawable.ic_vector_account) else null,
+                            badgeText = if (isGeneric) "General" else null,
                             progressLimit = client.geProgressLimit(),
                             phoneClick = {
                                 onPhoneClick?.invoke(client.phone)

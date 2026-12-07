@@ -221,7 +221,7 @@ fun OrderItem(
 
                         IconInfoItem(
                             icon = ImageVector.vectorResource(R.drawable.ic_vector_activity),
-                            text = DateUtils.dateFormat(order.orderId, FORMAT_DATE5),
+                            text = DateUtils.dateFormat(order.dateMillis.toString(), FORMAT_DATE5),
                             textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
                             alpha = if (order.orderBuy) 0.5f else 1f,
                         )

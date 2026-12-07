@@ -3,6 +3,10 @@ package com.epacheco.reports.compose_reformat.ui.home
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,19 +50,23 @@ import com.epacheco.reports.compose_reformat.ui.home.navigation.OrdersListType
 import com.epacheco.reports.compose_reformat.ui.theme.RedDark
 import com.epacheco.reports.compose_reformat.utils.extensions.fromPath
 import kotlin.reflect.typeOf
+import com.epacheco.reports.compose_reformat.utils.Constants
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(onNavigateToRegister: () -> Unit) {
     val navController = rememberNavController()
     val items = BottomHomeNavigationItem().bottomNavigationItems()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val imeVisible = WindowInsets.isImeVisible
+
     val showBottomBar = currentRoute?.fromPath() in listOf(
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.MainOrdersBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.ClientBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.ProductBottomHomeRoute",
         "com.epacheco.reports.compose_reformat.ui.home.navigation.BottomHomeRoutes.SaleBottomHomeRoute",
-    )
+    ) && !imeVisible
 
 
 
@@ -106,7 +114,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
             }
 
 
-        }
+        }, contentWindowInsets = WindowInsets.navigationBars
     ) { innerPadding ->
         NavHost(
             navController,
@@ -121,12 +129,13 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                             BottomHomeRoutes.ProfileBottomHomeRoute
                         )
                     },
-                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain ->
+                    onNavigateToElementsMain = { mainOrderId, orderSeason, orderNameMain, dateOrderMain ->
                         navController.navigate(
                             BottomHomeRoutes.DetailMainOrdersBottomHomeRoute(
                                 mainOrderId,
                                 orderSeason = orderSeason,
-                                orderNameMain
+                                orderNameMain,
+                                dateOrderMain = dateOrderMain
                             )
                         )
                     }
@@ -142,11 +151,20 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                         )
                     },
                     onNavigateToClientDetail = { idClient ->
-                        navController.navigate(
-                            BottomHomeRoutes.ClientDetailBottomHomeRoute(
-                                idClient
+                        if (idClient == Constants.ID_GENERIC_SALES) {
+                            navController.navigate(
+                                BottomHomeRoutes.ClientDetailInformation(
+                                    idClient,
+                                    Constants.ID_GENERIC_SALES
+                                )
                             )
-                        )
+                        } else {
+                            navController.navigate(
+                                BottomHomeRoutes.ClientDetailBottomHomeRoute(
+                                    idClient
+                                )
+                            )
+                        }
 
                     },
                     onNavigateToCreateClient = { idClient ->
@@ -279,16 +297,15 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
 
             composable<BottomHomeRoutes.FinancesBottomHomeRoute> { backStackEntry ->
 
-                val finalDate =
-                    backStackEntry.savedStateHandle.getLiveData<String>("finalDate")
-                        .observeAsState("")
-
                 val initialDate =
-                    backStackEntry.savedStateHandle.getLiveData<String>("initialDate")
-                        .observeAsState("")
+                    backStackEntry.savedStateHandle.get<String>("initialDate") ?: ""
+
+                val finalDate =
+                    backStackEntry.savedStateHandle.get<String>("finalDate") ?: ""
+
                 FinancesScreen(
-                    initialDate = initialDate.value,
-                    finalDate = finalDate.value,
+                    initialDate = initialDate,
+                    finalDate = finalDate,
                     onBackPressed = {
                         navController.navigateUp()
                     },
@@ -407,6 +424,7 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                     mainOrderId = orderMainRoute.idOrderMain,
                     orderSeason = orderMainRoute.orderSeason,
                     nameOrderMain = orderMainRoute.nameOrderMain,
+                    dateOrderMain = orderMainRoute.dateOrderMain,
 
 
                     onNavigateToCreateOrder = { mainOrderId, orderSeason ->

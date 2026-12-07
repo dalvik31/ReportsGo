@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun OrdersMainScreen(
     ordersMainViewModel: OrdersMainViewModel = hiltViewModel<OrdersMainViewModel>(),
     onNavigateToElementsMain
-    : ((String, Season?, String) -> Unit)? = null,
+    : ((String, Season?, String, String) -> Unit)? = null,
     onNavigateToProfile: (() -> Unit)? = null,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -58,6 +58,7 @@ fun OrdersMainScreen(
                         effect.orderMainId,
                         effect.orderSeason,
                         effect.orderNameMain,
+                        effect.dateOrderMain
                     )
                 }
             }
@@ -73,7 +74,8 @@ fun OrdersMainScreen(
                     it.orderId.ifEmpty { it.dateOrder },
                     it.orderSeason,
                     it.nameOrder,
-                    it.geProgressList()
+                    it.geProgressList(),
+                    dateOrderMain = it.dateOrder
                 )
             )
         },

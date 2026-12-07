@@ -22,6 +22,7 @@ sealed interface BottomHomeRoutes {
         val idOrderMain: String,
         val orderSeason: Season?,
         val nameOrderMain: String,
+        val dateOrderMain: String,
         val clientId: String? = null
     ) :
         BottomHomeRoutes

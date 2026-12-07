@@ -5,14 +5,17 @@ import com.epacheco.reports.compose_reformat.domain.finances.GetUserFinancesUseC
 import com.epacheco.reports.compose_reformat.firebase.Resource
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class FinancesViewModel @Inject constructor(private val getUserFinancesUseCase: GetUserFinancesUseCase) :
     BaseViewModel() {
+    private var loadJob: Job? = null
 
     private val _uiState = MutableStateFlow(FinancesUiState())
     val uiState: StateFlow<FinancesUiState> = _uiState
@@ -26,12 +29,23 @@ class FinancesViewModel @Inject constructor(private val getUserFinancesUseCase: 
 
     }
 
-    private fun loadFinancesItems() =
-        viewModelScope.launch {
+    private fun loadFinancesItems() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             loading(true)
-            when (val financesItemsResponses = getUserFinancesUseCase.invoke(
-                uiState.value.initialDate, uiState.value.finalDate,
-            )) {
+            _uiState.value = _uiState.value.copy(
+                financesList = emptyList(),
+                errorMessage = null,
+                isLoading = true
+            )
+            val financesItemsResponses = getUserFinancesUseCase.invoke(
+                uiState.value.initialDate,
+                uiState.value.finalDate
+            )
+
+            if (!isActive) return@launch
+
+            when (financesItemsResponses) {
                 is Resource.Failure -> {
                     _uiState.value = _uiState.value.copy(
                         errorMessage = financesItemsResponses.exception.message
@@ -39,14 +53,15 @@ class FinancesViewModel @Inject constructor(private val getUserFinancesUseCase: 
                 }
 
                 is Resource.Success -> {
-                    _uiState.value =
-                        _uiState.value.copy(
-                            financesList = financesItemsResponses.result,
-                        )
+                    _uiState.value = _uiState.value.copy(
+                        financesList = financesItemsResponses.result
+                    )
                 }
             }
+
             loading(false)
         }
+    }
 
 
     private fun setInitialDate(initialDate: String) {

@@ -85,8 +85,16 @@ fun SelectorDateDialog(
                 R.string.msg_date_selected,
             )
         ) {
-            val startDate = state.selectedStartDateMillis ?: System.currentTimeMillis()
+            val selectedStartDate =
+                state.selectedStartDateMillis ?: System.currentTimeMillis()
 
+            val startDate = DateUtils.stringDateToLong(
+                DateUtils.dateFormat(
+                    selectedStartDate.toString(),
+                    DateUtils.FORMAT_DATE4
+                ),
+                DateUtils.FORMAT_DATE4
+            )
 
             val endDate = if (state.selectedEndDateMillis != null) {
                 val endDateString = DateUtils.dateFormat(

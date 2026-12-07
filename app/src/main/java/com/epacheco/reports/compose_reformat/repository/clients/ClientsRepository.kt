@@ -21,6 +21,4 @@ interface ClientsRepository {
     suspend fun updateClient(client: Client): Resource<Any>
     suspend fun createClient(client: Client): Resource<Any>
     suspend fun deleteClient(clientId: String): Resource<Any>
-
-    fun getClientsReference(): DatabaseReference
 }

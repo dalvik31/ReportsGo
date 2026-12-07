@@ -57,7 +57,8 @@ class OrdersMainViewModel @Inject constructor(
                 intent.orderMainId,
                 intent.orderSeason,
                 intent.orderNameMain,
-                intent.progressList
+                intent.progressList,
+                intent.dateOrderMain
 
             )
         }
@@ -175,7 +176,7 @@ class OrdersMainViewModel @Inject constructor(
     fun onGetOrderMainIdToDelete(): String {
         return uiState.value.orderMainIdToDelete?.nameOrder?.ifEmpty {
             DateUtils.dateFormat(
-                uiState.value.orderMainIdToDelete?.orderId ?: "",
+                uiState.value.orderMainIdToDelete?.dateOrder ?: "",
                 FORMAT_DATE7
             )
         } ?: ""
@@ -185,7 +186,8 @@ class OrdersMainViewModel @Inject constructor(
         orderMainId: String,
         season: Season?,
         nameOrderMain: String,
-        progressList: Float
+        progressList: Float,
+        dateOrderMain: String
     ) {
         viewModelScope.launch {
             _effectFlow.emit(
@@ -193,7 +195,8 @@ class OrdersMainViewModel @Inject constructor(
                     orderMainId,
                     season,
                     nameOrderMain,
-                    progressList = progressList
+                    progressList = progressList,
+                    dateOrderMain = dateOrderMain
                 )
             )
         }

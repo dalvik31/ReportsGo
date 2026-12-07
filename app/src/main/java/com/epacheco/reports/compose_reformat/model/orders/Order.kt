@@ -23,7 +23,8 @@ data class Order(
     val orderClientId: String? = null,
     val locationLat: Double? = null,
     val locationLong: Double? = null,
-    val address: String? = null
+    val address: String? = null,
+    val dateMillis: Long = 0L
 ) {
 
     @Keep
@@ -43,7 +44,8 @@ data class Order(
         null,
         locationLat = 0.0,
         locationLong = 0.0,
-        address = ""
+        address = "",
+        dateMillis = 0L
     )
 
     fun getOrderOptions(): List<String> {

@@ -7,6 +7,7 @@ data class ClientsUiState(
     val listClients: List<Client> = emptyList(),
     val clientName: String = "",
     val clientPhone: String = "",
+    val genericTotalSold: Double = 0.0,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
 )
