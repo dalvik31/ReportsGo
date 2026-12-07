@@ -51,7 +51,7 @@ fun FinancesScreen(
             DateUtils.FORMAT_DATE3
         ),
         finalDate = DateUtils.dateFormatLocal(
-            finalDate.toString().ifEmpty { System.currentTimeMillis().toString() },
+            displayFinalDateMillis.toString(),
             DateUtils.FORMAT_DATE3
         ),
         onSelectDatePressed = {

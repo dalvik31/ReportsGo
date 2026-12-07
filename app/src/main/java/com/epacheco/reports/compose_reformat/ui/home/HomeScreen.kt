@@ -297,16 +297,15 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
 
             composable<BottomHomeRoutes.FinancesBottomHomeRoute> { backStackEntry ->
 
-                val finalDate =
-                    backStackEntry.savedStateHandle.getLiveData<String>("finalDate")
-                        .observeAsState("")
-
                 val initialDate =
-                    backStackEntry.savedStateHandle.getLiveData<String>("initialDate")
-                        .observeAsState("")
+                    backStackEntry.savedStateHandle.get<String>("initialDate") ?: ""
+
+                val finalDate =
+                    backStackEntry.savedStateHandle.get<String>("finalDate") ?: ""
+
                 FinancesScreen(
-                    initialDate = initialDate.value,
-                    finalDate = finalDate.value,
+                    initialDate = initialDate,
+                    finalDate = finalDate,
                     onBackPressed = {
                         navController.navigateUp()
                     },
