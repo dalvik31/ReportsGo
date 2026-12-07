@@ -26,7 +26,6 @@ import kotlin.time.ExperimentalTime
 class AuthenticationRepositoryImpl @Inject constructor(
     private val auth: Auth
 ) : AuthenticationRepository {
-
     private val _authState: MutableStateFlow<AuthState> = MutableStateFlow(AuthState.Initializing)
     override val authState: StateFlow<AuthState> = _authState
 
@@ -86,12 +85,19 @@ class AuthenticationRepositoryImpl @Inject constructor(
             if (currentUser != null) {
                 return SignUpUseCase.Output.Success(currentUser.toDomain())
             } else {
-                SignUpUseCase.Output.Failure(Exception())
+                // La cuenta se creó y se envió el correo, pero Supabase no abre
+                // sesión hasta confirmar el correo. No es un error.
+                SignUpUseCase.Output.ConfirmationRequired
             }
         } catch (e: Exception) {
             SignUpUseCase.Output.Failure(e)
         }
     }
+
+    override suspend fun resendConfirmationEmail(email: String): Result<Unit> =
+        runCatching {
+            auth.resendEmail(OtpType.Email.SIGNUP, email)
+        }
 
     override suspend fun signInWithGoogle(idToken: String): SignInWithGoogleUseCase.Output {
         return try {

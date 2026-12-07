@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,9 +22,10 @@ import javax.inject.Inject
 class AccountViewModel @Inject constructor(
     private val signUpUseCase: SignUpUseCase,
     private val signInUseCase: SignInUseCase,
-    private val signInWithGoogleUseCase: SignInWithGoogleUseCase
-) : BaseViewModel() {
+    private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
+    private val authenticationRepository: AuthenticationRepository
 
+) : BaseViewModel() {
     private val _uiState = MutableStateFlow(AccountUiState())
     val uiState: StateFlow<AccountUiState> = _uiState
 
@@ -39,6 +41,8 @@ class AccountViewModel @Inject constructor(
             AccountUiIntent.ChangePassword -> navigateToPassword()
             AccountUiIntent.SignIn -> onSignIn()
             AccountUiIntent.HideMsgError -> setErrorMsg()
+            AccountUiIntent.HideMsgInfo -> setInfoMsg(null)
+            AccountUiIntent.ResendConfirmation -> onResendConfirmation()
             is AccountUiIntent.GoogleSignIn -> onGoogleSignIn(intent.getCredentialResponse)
         }
     }
@@ -64,7 +68,15 @@ class AccountViewModel @Inject constructor(
                 }
 
                 is SignInUseCase.Output.Failure -> {
-                    setErrorMsg(result.exception.message)
+                    val message = friendlyAuthMessage(result.exception)
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = message,
+                            infoMessage = null,
+                            showResendAction = result.exception.message
+                                ?.contains("Email not confirmed", ignoreCase = true) == true
+                        )
+                    }
                 }
             }
             loading(false)
@@ -85,13 +97,69 @@ class AccountViewModel @Inject constructor(
                     navigateToHome()
                 }
 
+                is SignUpUseCase.Output.ConfirmationRequired -> {
+                    setInfoMsg("Cuenta creada. Te enviamos un correo de confirmación a ${_uiState.value.email}. Ábrelo para activar tu cuenta y entrar.")
+                }
+
                 is SignUpUseCase.Output.Failure -> {
-                    setErrorMsg(result.exception.message)
+                    setErrorMsg(friendlyAuthMessage(result.exception))
                 }
             }
             loading(false)
         }
     }
+
+    fun onResendConfirmation() {
+        viewModelScope.launch {
+            loading(true)
+            val email = _uiState.value.email
+            authenticationRepository.resendConfirmationEmail(email).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = null,
+                            showResendAction = false,
+                            infoMessage = "Listo, reenviamos el correo a $email. Revisa tu bandeja (y el spam)."
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    setErrorMsg(friendlyAuthMessage(e as? Exception))
+                }
+            )
+            loading(false)
+        }
+    }
+
+    private fun setInfoMsg(message: String?) {
+        _uiState.update {
+            it.copy(
+                infoMessage = message,
+                errorMessage = if (message != null) null else it.errorMessage,
+                showResendAction = if (message != null) false else it.showResendAction
+            )
+        }
+    }
+
+    private fun friendlyAuthMessage(exception: Exception?): String {
+        val raw = exception?.message.orEmpty()
+        val lower = raw.lowercase()
+        return when {
+            "email not confirmed" in lower ->
+                "Tu correo aún no está confirmado. Revisa tu bandeja (y el spam) o reenvía el correo."
+            "invalid login credentials" in lower ->
+                "Correo o contraseña incorrectos."
+            "user already registered" in lower ->
+                "Ese correo ya tiene cuenta. Inicia sesión con tu contraseña."
+            "password should be at least 6" in lower ->
+                "La contraseña debe tener al menos 6 caracteres."
+            "invalid email" in lower ->
+                "Ese correo no es válido. Revísalo e inténtalo de nuevo."
+            raw.isBlank() -> "No se pudo completar. Inténtalo de nuevo."
+            else -> raw
+        }
+    }
+
 
     fun onGoogleSignIn(response: GetCredentialResponse) {
         viewModelScope.launch {
@@ -122,6 +190,7 @@ class AccountViewModel @Inject constructor(
         }
     }
 
+
     private fun navigateToPassword() {
         viewModelScope.launch {
             _effectFlow.emit(AccountUiEffect.NavigateToPassword)
@@ -136,7 +205,13 @@ class AccountViewModel @Inject constructor(
 
 
     override fun setErrorMsg(msgError: String?) {
-        _uiState.value = _uiState.value.copy(errorMessage = msgError)
+        _uiState.update {
+            it.copy(
+                errorMessage = msgError,
+                infoMessage = if (msgError != null) null else it.infoMessage,
+                showResendAction = if (msgError == null) false else it.showResendAction
+            )
+        }
     }
 
     override fun loading(showLoading: Boolean) {

@@ -113,11 +113,32 @@ fun AccountScreen(
             imgDialog = R.drawable.ic_error,
             dialogSubTitle = msgError,
             confirmButtonText = stringResource(R.string.btn_ok),
+            cancelButtonText = if (uiState.showResendAction) "Reenviar correo" else null,
+            onCancel = {
+                accountViewModel.handleIntent(AccountUiIntent.ResendConfirmation)
+            },
             onDismissRequest = {
                 accountViewModel.handleIntent(AccountUiIntent.HideMsgError)
             },
             onConfirmation = {
                 accountViewModel.handleIntent(AccountUiIntent.HideMsgError)
+            })
+    }
+
+    uiState.infoMessage?.let { msgInfo ->
+        ReportsDialog(
+            imgDialog = R.drawable.ic_vector_ok,
+            dialogSubTitle = msgInfo,
+            confirmButtonText = "Entendido",
+            cancelButtonText = "Reenviar correo",
+            onCancel = {
+                accountViewModel.handleIntent(AccountUiIntent.ResendConfirmation)
+            },
+            onDismissRequest = {
+                accountViewModel.handleIntent(AccountUiIntent.HideMsgInfo)
+            },
+            onConfirmation = {
+                accountViewModel.handleIntent(AccountUiIntent.HideMsgInfo)
             })
     }
 
