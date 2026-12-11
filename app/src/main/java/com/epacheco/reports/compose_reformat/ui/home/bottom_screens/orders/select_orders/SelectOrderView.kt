@@ -76,15 +76,10 @@ fun SelectOrderView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_vector_empty_main_orders),
-                        contentDescription = null,
-                    )
                     Text(
                         color = MaterialTheme.colorScheme.primary,
                         text = stringResource(R.string.list__main_orders_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 12.dp)
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             } else {

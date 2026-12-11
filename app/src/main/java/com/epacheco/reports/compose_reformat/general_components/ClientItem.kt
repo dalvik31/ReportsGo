@@ -72,103 +72,48 @@ fun ClientItem(
             contentAlignment = Alignment.TopEnd,
         ) {
 
-            actionText?.let {
-                Box(
-                    modifier = Modifier
-                        .background(
-                            MaterialTheme.colorScheme.onBackground,
-                            RoundedCornerShape(bottomStart = 10.dp)
-                        )
-                        .clickable {
-                            onClick?.invoke()
-                        }
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-
-
-                    ) {
-
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        Text(
-                            text = actionText,
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-
-                        iconAction?.let {
-                            Icon(
-                                painter = painterResource(iconAction),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .padding(start = 5.dp)
-                                    .clickable {
-                                        onClickIcon?.invoke()
-                                    },
-                                tint = MaterialTheme.colorScheme.onPrimary,
-
-                                )
-                        }
-
-
-                    }
-
-                }
-
-
-            }
-
 
             Column {
+                if (showFullName) {
+                    Spacer(modifier = Modifier.padding(top = 16.dp))
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 12.dp)
-                        .padding(top = 12.dp)
                 ) {
-                    client?.let {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_simple_dot),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = client?.let {
-                                Utils.getClientDotBackground(
-                                    client.geProgressLimit()
+                    if (showFullName) {
+
+                        client?.let {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_simple_dot),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = client?.let {
+                                    Utils.getClientDotBackground(
+                                        client.geProgressLimit()
+                                    )
+                                } ?: run { Color.Transparent }
+
+                            )
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 8.dp)
+                            ) {
+                                Text(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .wrapContentWidth(),
+                                    text = if (showFullName) client.name.plus(" ")
+                                        .plus(client.lastNanme) else client.name,
+                                    style = MaterialTheme.typography.titleSmall
                                 )
-                            } ?: run { Color.Transparent }
 
-                        )
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 8.dp)
-                        ) {
-                            Text(
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .wrapContentWidth(),
-                                text = if (showFullName) client.name.plus(" ")
-                                    .plus(client.lastNanme) else client.name,
-                                style = MaterialTheme.typography.titleSmall
-                            )
-
-                            Text(
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .wrapContentWidth(),
-                                text = " • $${client.debt}",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            }
                         }
                     }
-
-
-                    Spacer(modifier = Modifier.weight(1f))
 
 
                 }
@@ -177,7 +122,7 @@ fun ClientItem(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 20.dp)
+                            .padding(top = 8.dp)
                     ) {
                         TextDivider(
                             modifier = Modifier
@@ -255,7 +200,6 @@ fun ClientItem(
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 fun ClientActionTextItemPreview() {
@@ -265,6 +209,7 @@ fun ClientActionTextItemPreview() {
                 client = Client(name = "Cliente", phone = "5548562659"),
                 iconAction = R.drawable.ic_error,
                 actionText = "5548562659",
+                showFullName = true
             )
         }
 

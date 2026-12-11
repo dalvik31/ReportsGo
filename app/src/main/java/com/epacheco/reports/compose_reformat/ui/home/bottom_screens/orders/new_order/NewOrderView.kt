@@ -114,6 +114,7 @@ fun NewOrderView(
             tintImageRight = MaterialTheme.colorScheme.primary
         )
 
+        Spacer(modifier = Modifier.padding(8.dp))
         clientSelected?.let { client ->
             ClientItem(
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -126,6 +127,7 @@ fun NewOrderView(
                 onClickIcon = {
                     onRemoveClient?.invoke()
                 },
+                showFullName = true,
                 onClick = {
                     onInputClientChanged?.invoke()
                 },

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,8 +87,10 @@ fun Header(
                         .fillMaxWidth()
                         .offset(x = (-13).dp)
                         .padding(horizontal = 16.dp),
-                    fontSize = 22.sp,
-                    textAlign = TextAlign.Start
+                    textAlign = TextAlign.Start,
+                    style = MaterialTheme.typography.displaySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }, colors = TopAppBarDefaults.topAppBarColors(

@@ -106,13 +106,13 @@ fun ProductsView(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    } else Image(
-                        painter = painterResource(R.drawable.ic_vector_products_empty),
-                        contentDescription = null,
-                        modifier = Modifier.clickable {
-                            onGoProductDetailClick?.invoke(null, null)
-                        },
-                    )
+                    } else{
+                        Text(
+                            color = MaterialTheme.colorScheme.primary,
+                            text = stringResource(R.string.msg_zero_products),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             } else {
                 LazyVerticalGrid(

@@ -84,7 +84,7 @@ class CreateClientViewModel @Inject constructor(
 
                     is Resource.Success -> {
                         _uiState.value =
-                            _uiState.value.copy(successMessage = R.string.msg_product_update_success)
+                            _uiState.value.copy(successMessage = R.string.create_client_success)
                         _effectFlow.emit(CreateClientUiEffect.NavigateBack)
                     }
                 }

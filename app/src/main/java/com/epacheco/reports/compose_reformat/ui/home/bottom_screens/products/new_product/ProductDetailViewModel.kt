@@ -117,7 +117,7 @@ class ProductDetailViewModel @Inject constructor(
 
                 is Resource.Success -> {
                     _uiState.value =
-                        _uiState.value.copy(successMessage = R.string.msg_product_update_success)
+                        _uiState.value.copy(successMessage = R.string.msg_product_create_success)
                     _effectFlow.emit(ProductDetailUiEffect.NavigateBack)
                 }
             }

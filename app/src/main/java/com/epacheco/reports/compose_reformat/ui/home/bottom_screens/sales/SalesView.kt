@@ -83,6 +83,7 @@ fun SalesView(
 
 
             clientSelected?.let { client ->
+
                 ClientItem(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     client = client,
@@ -92,7 +93,8 @@ fun SalesView(
                         onRemoveClient?.invoke()
                     }, onClick = {
                         onInputClientChanged?.invoke()
-                    }
+                    },
+                    showFullName = true
                 )
             } ?: run {
                 SecondaryItem(
@@ -102,7 +104,8 @@ fun SalesView(
                     secondaryText = stringResource(R.string.client_not_selected),
                     onClick = {
                         onInputClientChanged?.invoke()
-                    }
+                    },
+                    contentText = null
                 )
 
             }
@@ -145,19 +148,10 @@ fun SalesView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_vector_sale_emmpty),
-                        contentScale = ContentScale.Crop,
-                        contentDescription = null,
-                        modifier = Modifier.clickable {
-                            onInputProductChanged?.invoke()
-                        }
-                    )
                     Text(
                         color = MaterialTheme.colorScheme.primary,
                         text = stringResource(R.string.sale_products_not_found),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 12.dp)
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }

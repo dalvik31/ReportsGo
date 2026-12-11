@@ -68,11 +68,11 @@ fun OrderList(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_vector_empty_main_orders),
-                    contentDescription = null,
+                Text(
+                    color = MaterialTheme.colorScheme.primary,
+                    text = stringResource(R.string.msg_zero_orders),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-
             }
         } else {
             LazyColumn(
@@ -87,20 +87,6 @@ fun OrderList(
                     // en la pantalla se conserva.
                     SwipeRevealActions(
                         actions = listOf(
-                            SwipeAction(
-                                label = if (order.orderStatus == OrderStatus.DONE) {
-                                    "En progreso"
-                                } else {
-                                    "Completada"
-                                },
-                                icon =if (order.orderStatus == OrderStatus.DONE) {
-                                    ImageVector.vectorResource(R.drawable.ic_return)
-                                } else {
-                                    ImageVector.vectorResource(R.drawable.ic_vector_ok)
-                                } ,
-                                backgroundColor = Color(0xFF34C759),
-                                onClick = { onUpdateStatusOrderClick?.invoke(order) }
-                            ),
                             SwipeAction(
                                 label = "Eliminar",
                                 icon = Icons.Filled.Delete,

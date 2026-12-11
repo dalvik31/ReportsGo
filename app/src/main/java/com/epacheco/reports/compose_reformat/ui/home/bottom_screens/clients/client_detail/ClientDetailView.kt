@@ -44,7 +44,7 @@ fun ClientDetailView(
         val clientName =
             client?.name ?: run { stringResource(R.string.client_not_found) }
         Header(
-            text = stringResource(R.string.add_client_title, clientName),
+            text = clientName,
             backgroundToolbar = Color.Transparent,
             onRightIconClicked = {
                 onBackPressed?.invoke()
@@ -60,7 +60,8 @@ fun ClientDetailView(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
         ) {
-            ClientItem(client = client, showFullName = true)
+            Spacer(modifier = Modifier.padding(8.dp))
+            ClientItem(client = client, showFullName = false)
             Spacer(modifier = Modifier.padding(8.dp))
 
             Row {

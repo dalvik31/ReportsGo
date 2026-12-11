@@ -111,17 +111,20 @@ fun SecondaryItem(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            Text(
-                AnnotatedString.fromHtml(contentText ?: ""),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .padding(top = 5.dp, bottom = 5.dp),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontWeight = FontWeight.Light,
-                    textDecoration = if (strikeThrough) TextDecoration.LineThrough else TextDecoration.None,
-                ),
-            )
+            contentText?.let {
+                Text(
+                    AnnotatedString.fromHtml(contentText ?: ""),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .padding(top = 5.dp, bottom = 5.dp),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = FontWeight.Light,
+                        textDecoration = if (strikeThrough) TextDecoration.LineThrough else TextDecoration.None,
+                    ),
+                )
+            }
+
             secondaryText?.let {
                 Row {
                     Spacer(modifier = modifier.weight(1f))

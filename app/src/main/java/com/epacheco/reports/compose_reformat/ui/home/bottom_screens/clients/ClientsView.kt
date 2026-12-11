@@ -92,8 +92,6 @@ fun ClientsView(
         }
         Spacer(modifier = Modifier.padding(8.dp))
 
-        Spacer(modifier = Modifier.padding(vertical = 8.dp))
-
         PullToRefreshBox(
             modifier = Modifier
                 .weight(1f)
@@ -118,18 +116,10 @@ fun ClientsView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (!inputName.isNullOrBlank()) {
-                        Text(
-                            text = "Sin resultados",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else Image(
-                        painter = painterResource(R.drawable.ic_vector_clients_empty),
-                        contentDescription = null,
-                        modifier = Modifier.clickable {
-                            onNavigateToCreateClient?.invoke(null)
-                        }
+                    Text(
+                        color = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.msg_zero_clients),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             } else {

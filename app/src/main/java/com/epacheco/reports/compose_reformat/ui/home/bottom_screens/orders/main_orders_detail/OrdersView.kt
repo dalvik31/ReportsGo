@@ -163,11 +163,11 @@ fun OrdersView(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_vector_empty_orders),
-                            contentDescription = null,
-
-                            )
+                        Text(
+                            color = MaterialTheme.colorScheme.primary,
+                            text = stringResource(R.string.msg_zero_orders_details),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 } else {
 

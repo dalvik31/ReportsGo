@@ -26,7 +26,7 @@
     <string name="lbl_remember_user">Recordar usuario</string>
     <string name="title_msg_error_sistema">Error.</string>
     <string name="msg_error_sistema">Ocurrio un problema, intenta más tarde.</string>
-    <string name="msg_zero_elements">No se encontraron pagos de este cliente.</string>
+    <string name="msg_zero_elements">No se encontraron movimientos.</string>
     <string name="msg_zero_clients">No se encontraron clientes.</string>
     <string name="msg_zero_products">No se encontraron productos.</string>
     <string name="msg_camera_scan">Escanea el código QR o de barras.</string>
@@ -220,12 +220,12 @@
     <string name="msg_search_orders">Buscando listas de pedido</string>
     <string name="item_list_repeat">Ya existe una lista con la misma fecha</string>
     <string name="msg_zero_orders">No se encontraron listas de pedido.</string>
-    <string name="msg_zero_orders_details">No se encontraron pedidos en esta lista.</string>
+    <string name="msg_zero_orders_details">No se encontraron pedidos.</string>
     <string name="msg_search_orders_details">Buscando pedidos.</string>
     <string name="msg_item_removed">Lista eliminada.</string>
     <string name="msg_item_order_removed">Pedido eliminado.</string>
-    <string name="msg_zero_orders_elements">No se encontraron pedidos en esta lista %1$s</string>
-    <string name="lbl_title_orders">Listas de pedidos</string>
+    <string name="msg_zero_orders_elements">No se encontraron pedidos</string>
+    <string name="lbl_title_orders">Pedidos</string>
     <string name="lbl_title_select_orders">Selección de listas de pedidos</string>
     <string name="lbl_title_create_order">Nuevo pedido</string>
     <string name="lbl_title_create_order_name">Nombre</string>
@@ -277,7 +277,7 @@
     <string name="lbl_title_profit">Ganancia</string>
     <string name="lbl_price_zero">$0</string>
     <string name="lbl_number_product_sales">%s productos vendidos</string>
-    <string name="lbl_empty_sales">No hay ventas en este periodo</string>
+    <string name="lbl_empty_sales">No se encontraron movimientos.</string>
     <string name="txt_product_cant"># %s</string>
     <string name="title_message_cancel_sale">Cancelar venta.</string>
     <string name="msg_cancel_sale_succes">Venta cancelada.</string>
@@ -385,12 +385,12 @@
 
     <!--ORDERS Fragments-->
 
-    <string name="title_main_orders">Listas de pedidos</string>
+    <string name="title_main_orders">Pedidos</string>
     <plurals name="title_orders">
         <item formatted="true" quantity="one">Pedidos</item>
         <item formatted="true" quantity="other">Pedidos</item>
     </plurals>
-    <string name="tab_count_in_progress">(%s) EN PROGRESO</string>
+    <string name="tab_count_in_progress">(%s) EN CURSO</string>
     <string name="tab_count_done">(%s) COMPLETADAS</string>
     <string name="tab_done">COMPLETADAS</string>
     <string name="tab_in_progress">EN CURSO</string>">
@@ -410,13 +410,13 @@
     <string name="msg_dialog_options_body">¿Que acción quieres realizar?</string>
     <string name="msg_dialog_delete_option">Eliminar</string>
     <string name="msg_dialog_check_complete">Completar lista</string>
-    <string name="msg_dialog_check_in_progress">Lista en progreso</string>
+    <string name="msg_dialog_check_in_progress">Lista en curso</string>
     <string name="msg_dialog_edit_order">Editar</string>
     <string name="msg_dialog_delete_order">Eliminar</string>
-    <string name="msg_delete_main_order_title">Eliminar elemento</string>
-    <string name="msg_delete_order_title">Eliminar elemento</string>
-    <string name="msg_delete_main_order_list_body"><![CDATA[¿Estas seguro de querer eliminar la lista de pedido: <b>%s</b>?]]></string>
-    <string name="msg_delete_order_list_body"><![CDATA[¿Estas seguro de querer eliminar el pedido: <b>%s</b>?]]></string>
+    <string name="msg_delete_main_order_title">Eliminar</string>
+    <string name="msg_delete_order_title">Eliminar</string>
+    <string name="msg_delete_main_order_list_body">¿Eliminar lista de pedidos?</string>
+    <string name="msg_delete_order_list_body">¿Eliminar el pedido?</string>
     <string name="btn_create_order_list">Crear lista</string>
     <string name="title_create_order_list">Nombre de la lista</string>
     <string name="title_order_main_default_name">%s • %s</string>
@@ -424,12 +424,12 @@
     <string name="msg_error_list_already_exist">Ya creaste una lista de pedido con la fecha de hoy, intenta crear una lista mañana o elimina la ultima lista.</string>
     <string name="msg_update_state_order_title">Actualizar estado</string>
     <string name="msg_complete_main_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado de la lista: \"<i>%s</i>\" a <b>completado</b>?]]></string>
-    <string name="msg_in_progress_main_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado de la lista: \"<i>%s</i>\" a <b>en progreso</b>?]]></string>
+    <string name="msg_in_progress_main_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado de la lista: \"<i>%s</i>\" a <b>en curso</b>?]]></string>
     <string name="msg_complete_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado del pedido: \"<i>%s</i>\" a <b>completado</b>?]]></string>
-    <string name="msg_in_progress_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado del pedido: \"<i>%s</i>\" a <b>en progreso</b>?]]></string>
+    <string name="msg_in_progress_order_body"><![CDATA[¿Estas seguro de querer cambiar el estado del pedido: \"<i>%s</i>\" a <b>en curso</b>?]]></string>
 
     <!--ORDER Fragments-->
-    <string name="create_new_order_title">Crear nuevo pedido</string>
+    <string name="create_new_order_title">Nuevo pedido</string>
     <string name="modify_order_title">Modificar pedido</string>
     <string name="order_detail_title">Detalles del pedido</string>
     <string name="new_order_status_title">Ya he comprado este pedido</string>
@@ -537,13 +537,14 @@
     <string name="title_clients">Clientes</string>
     <string name="lbl_search_client_hint">Nombre del cliente</string>
     <string name="confirm_delete_client">¿Realmente deseas eliminar el cliente?</string>
-    <string name="update_client_success">Cliente actualizado correctamente.</string>
-    <string name="client_delete_success">Cliente eliminado correctamente.</string>
-    <string name="client_not_found">Cliente no encontrado</string>
+    <string name="create_client_success">Cliente creado.</string>
+    <string name="update_client_success">Cliente actualizado.</string>
+    <string name="client_delete_success">Cliente eliminado.</string>
+    <string name="client_not_found">Cliente</string>
     <string name="option_sale">Venta</string>
     <string name="option_order">Pedido</string>
     <string name="option_call">Llamar</string>
-    <string name="option_info">Información</string>
+    <string name="option_info">Movimientos</string>
     <string name="create_new_cliet">Crear nuevo cliente</string>
     <string name="info_client">Información de %s</string>
     <string name="modify_client">Modificar cliente</string>
@@ -607,11 +608,12 @@
     <string name="add_product_inventory">Cantidad de producto en tu inventario</string>
     <string name="add_product_code_title">Código</string>
     <string name="add_product_code">Código del producto</string>
-    <string name="msg_product_update_success">Producto actualizado correctamente.</string>
+    <string name="msg_product_update_success">Producto actualizado.</string>
+    <string name="msg_product_create_success">Producto creado.</string>
     <string name="msg_product_inputs_error">Faltan campos por completar</string>
     <string name="msg_product_inputs_different_prices">El precio de venta tiene que ser mayor al precio de compra</string>
     <string name="msg_product_confirm_delete">¿Realmente deseas eliminar este producto?</string>
-    <string name="msg_product_delete_success">Producto eliminado correctamente.</string>
+    <string name="msg_product_delete_success">Producto eliminado.</string>
 
 
     <!--FINANCES Fragments-->
@@ -646,7 +648,7 @@
     <string name="donate_unavailable">Las donaciones no están disponibles en este momento. Inténtalo más tarde.</string>
 
     <!--SALES Fragments-->
-    <string name="generate_sale">Nuevo ticket</string>
+    <string name="generate_sale">Ventas</string>
     <string name="client">Cliente</string>
     <string name="search_client">Buscar cliente</string>
     <string name="client_not_selected">Cliente no seleccionado</string>
@@ -662,7 +664,7 @@
     <string name="cash_transaction">Compra de contado</string>
     <string name="credit_client">Crédito disponible: $%s</string>
     <string name="msg_sale_created">Venta generada correctamente</string>
-    <string name="sale_products_not_found">Agrega productos para generar un nuevo ticket.</string>
+    <string name="sale_products_not_found">Agrega un productos para crear una venta.</string>
 
 
     <!--FINANCES Fragments-->
@@ -680,7 +682,7 @@
 
 
     <!--TRANSACTIONS Fragments-->
-    <string name="operations_title">Operaciones de %s</string>
+    <string name="operations_title">Movimientos</string>
     <string name="transactions_title">Transacciones</string>
     <string name="orders_title">Pedidos</string>
 </resources>
