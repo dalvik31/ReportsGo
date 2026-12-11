@@ -16,7 +16,6 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.general_components.Loader
-import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import kotlinx.coroutines.flow.collectLatest
@@ -100,46 +99,17 @@ fun AccountScreen(
             getCredential {
                 accountViewModel.handleIntent(AccountUiIntent.GoogleSignIn(it))
             }
+        },
+        errorMessage = uiState.errorMessage,
+        infoMessage = uiState.infoMessage,
+        showResendAction = uiState.showResendAction,
+        onResendClick = {
+            accountViewModel.handleIntent(AccountUiIntent.ResendConfirmation)
         }
-
     )
 
     if (uiState.isLoading) {
         Loader(false)
-    }
-
-    uiState.errorMessage?.let { msgError ->
-        ReportsDialog(
-            imgDialog = R.drawable.ic_error,
-            dialogSubTitle = msgError,
-            confirmButtonText = stringResource(R.string.btn_ok),
-            cancelButtonText = if (uiState.showResendAction) "Reenviar correo" else null,
-            onCancel = {
-                accountViewModel.handleIntent(AccountUiIntent.ResendConfirmation)
-            },
-            onDismissRequest = {
-                accountViewModel.handleIntent(AccountUiIntent.HideMsgError)
-            },
-            onConfirmation = {
-                accountViewModel.handleIntent(AccountUiIntent.HideMsgError)
-            })
-    }
-
-    uiState.infoMessage?.let { msgInfo ->
-        ReportsDialog(
-            imgDialog = R.drawable.ic_vector_ok,
-            dialogSubTitle = msgInfo,
-            confirmButtonText = "Entendido",
-            cancelButtonText = "Reenviar correo",
-            onCancel = {
-                accountViewModel.handleIntent(AccountUiIntent.ResendConfirmation)
-            },
-            onDismissRequest = {
-                accountViewModel.handleIntent(AccountUiIntent.HideMsgInfo)
-            },
-            onConfirmation = {
-                accountViewModel.handleIntent(AccountUiIntent.HideMsgInfo)
-            })
     }
 
 }

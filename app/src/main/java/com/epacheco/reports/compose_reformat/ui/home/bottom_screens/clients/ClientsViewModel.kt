@@ -3,7 +3,10 @@ package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.clients
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
+import com.epacheco.reports.compose_reformat.domain.clients.DeleteClientUseCase
 import com.epacheco.reports.compose_reformat.domain.clients.GetClientByNameUseCase
+import com.epacheco.reports.compose_reformat.model.clients.Client
+import java.text.Normalizer
 import com.epacheco.reports.compose_reformat.domain.finances.GetFinancesByClientIdUseCase
 import com.epacheco.reports.compose_reformat.firebase.Resource
 import com.epacheco.reports.compose_reformat.model.Finances.PaymentType
@@ -19,10 +22,12 @@ import javax.inject.Inject
 @HiltViewModel
 class ClientsViewModel @Inject constructor(
     private val getClientByNameUseCase: GetClientByNameUseCase,
-    private val getFinancesByClientIdUseCase: GetFinancesByClientIdUseCase
+    private val getFinancesByClientIdUseCase: GetFinancesByClientIdUseCase,
+    private val deleteClientUseCase: DeleteClientUseCase
 ) :
     BaseViewModel() {
     private var handler: Handler? = null
+    private var allClients: List<Client> = emptyList()
 
     private val _uiState = MutableStateFlow(ClientsUiState())
     val uiState: StateFlow<ClientsUiState> = _uiState
@@ -32,20 +37,15 @@ class ClientsViewModel @Inject constructor(
         when (intent) {
             is ClientUiIntent.Error -> setErrorMsg(intent.msgError)
             is ClientUiIntent.LoadClients -> downloadClients()
+            is ClientUiIntent.DeleteClient -> deleteClient(intent.clientId)
         }
     }
 
 
     private fun downloadClients() {
-        getHandler()?.removeCallbacksAndMessages(null)
-        val productNameToSearch = _uiState.value.clientName.ifEmpty { null }
-        if (productNameToSearch != null) {
-            getHandler()?.postDelayed({
-                getClientsByName(productNameToSearch)
-            }, 1000)
-        } else {
-            getClientsByName(null)
-        }
+        // La búsqueda es local (nombre completo, sin mayúsculas ni
+        // acentos); del servidor siempre se trae la lista completa.
+        getClientsByName(null)
     }
 
     fun getClientsByName(clientNameToSearch: String? = null) = viewModelScope.launch {
@@ -59,9 +59,10 @@ class ClientsViewModel @Inject constructor(
                 if (clientNameToSearch == null) {
                     loadGenericTotalSold()
                 }
+                allClients = clientsResponse.result
                 _uiState.update {
                     it.copy(
-                        listClients = clientsResponse.result
+                        listClients = filterClients(allClients, it.clientName)
                     )
                 }
             }
@@ -87,10 +88,28 @@ class ClientsViewModel @Inject constructor(
     fun onInputNameChanged(inputName: String) {
         _uiState.update {
             it.copy(
-                clientName = inputName
+                clientName = inputName,
+                listClients = filterClients(allClients, inputName)
             )
         }
-        downloadClients()
+    }
+
+    private fun filterClients(clients: List<Client>, query: String): List<Client> {
+        val normalizedQuery = query.normalizedForSearch()
+        if (normalizedQuery.isBlank()) return clients
+        return clients.filter { client ->
+            "${client.name} ${client.lastNanme}".normalizedForSearch()
+                .contains(normalizedQuery)
+        }
+    }
+
+    private fun deleteClient(clientId: String) = viewModelScope.launch {
+        loading(true)
+        when (val response = deleteClientUseCase(clientId)) {
+            is Resource.Success -> downloadClients()
+            is Resource.Failure -> setErrorMsg(response.exception.message)
+        }
+        loading(false)
     }
 
     fun onPhoneClientChanged(inputPhone: String) {
@@ -115,3 +134,7 @@ class ClientsViewModel @Inject constructor(
         _uiState.update { it.copy(isLoading = showLoading) }
     }
 }
+/** Minúsculas y sin acentos, para buscar como en iOS. */
+private fun String.normalizedForSearch(): String =
+    Normalizer.normalize(lowercase().trim(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")

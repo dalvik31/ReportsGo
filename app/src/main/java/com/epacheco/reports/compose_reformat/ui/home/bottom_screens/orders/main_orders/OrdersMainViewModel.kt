@@ -210,7 +210,7 @@ class OrdersMainViewModel @Inject constructor(
                 OrderMain(
                     orderId = orderId.toString(),
                     dateOrder = orderId.toString(),
-                    nameOrder = uiState.value.listName,
+                    nameOrder = uiState.value.listName.ifBlank { DateUtils.suggestedMainOrderName(orderId) },
                     orderDate = DateUtils.dateFormat(orderId.toString(), DateUtils.FORMAT_DATE2),
                     orderSeason = SeasonUtils.getSeason()
 

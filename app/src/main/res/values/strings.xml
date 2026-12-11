@@ -390,7 +390,7 @@
         <item formatted="true" quantity="one">Pedidos</item>
         <item formatted="true" quantity="other">Pedidos</item>
     </plurals>
-    <string name="tab_count_in_progress">(%s) EN CURSO</string>
+    <string name="tab_count_in_progress">(%s) EN PROGRESO</string>
     <string name="tab_count_done">(%s) COMPLETADAS</string>
     <string name="tab_done">COMPLETADAS</string>
     <string name="tab_in_progress">EN CURSO</string>">

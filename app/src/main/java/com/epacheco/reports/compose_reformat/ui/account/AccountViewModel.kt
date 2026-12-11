@@ -48,7 +48,13 @@ class AccountViewModel @Inject constructor(
     }
 
     fun onValueLoginChanged(email: String, password: String) {
-        _uiState.value = _uiState.value.copy(email = email, password = password)
+        _uiState.value = _uiState.value.copy(
+            email = email,
+            password = password,
+            errorMessage = null,
+            infoMessage = null,
+            showResendAction = false
+        )
         _enabledLoginButton.value =
             Validations.validateEmailAndPassword(email = email, password = password)
     }
@@ -142,9 +148,21 @@ class AccountViewModel @Inject constructor(
     }
 
     private fun friendlyAuthMessage(exception: Exception?): String {
-        val raw = exception?.message.orEmpty()
+        val raw = listOfNotNull(exception?.message, exception?.cause?.message)
+            .joinToString(" ")
         val lower = raw.lowercase()
         return when {
+            "unable to resolve host" in lower ||
+                    "failed to connect" in lower ||
+                    "timeout" in lower ||
+                    "timed out" in lower ||
+                    "network" in lower ||
+                    "no address associated" in lower ->
+                "Sin conexión. Revisa tu internet e inténtalo de nuevo."
+            "rate limit" in lower ||
+                    "too many requests" in lower ||
+                    "429" in lower ->
+                "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
             "email not confirmed" in lower ->
                 "Tu correo aún no está confirmado. Revisa tu bandeja (y el spam) o reenvía el correo."
             "invalid login credentials" in lower ->
@@ -183,7 +201,7 @@ class AccountViewModel @Inject constructor(
                 }
 
                 is SignInWithGoogleUseCase.Output.Failure -> {
-                    setErrorMsg(result.exception.message ?: "No se pudo iniciar sesión con Google")
+                    setErrorMsg(friendlyAuthMessage(result.exception))
                 }
             }
             loading(false)

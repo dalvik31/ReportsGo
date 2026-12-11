@@ -218,10 +218,11 @@ class NewOrderViewModel @Inject constructor(
     private fun validInputs(): Boolean {
         val name = uiState.value.productName
         val desc = uiState.value.productDescription
-        val size = uiState.value.productSize
-        val col = uiState.value.productColor
+        // Tallas y colores van separados por comas: al menos 1 de cada.
+        val hasSize = uiState.value.productSize.split(",").any { it.isNotBlank() }
+        val hasColor = uiState.value.productColor.split(",").any { it.isNotBlank() }
         val gen = uiState.value.productGender
-        return (name.isNotEmpty() && desc.isNotEmpty() && size.isNotEmpty() && col.isNotEmpty() && gen.isNotEmpty())
+        return (name.isNotEmpty() && desc.isNotEmpty() && hasSize && hasColor && gen.isNotEmpty())
     }
 
     fun onInputStatusChanged(inputStatus: Boolean) {

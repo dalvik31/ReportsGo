@@ -68,6 +68,17 @@ object DateUtils {
 
     fun now() = Calendar.getInstance().time.time
 
+    /** Nombre automático de lista nueva, ej. "Pedidos del 10 de diciembre de 2026". */
+    fun suggestedMainOrderName(millis: Long): String {
+        val formatter = DateTimeFormatter.ofPattern(
+            "d 'de' MMMM 'de' yyyy", Locale("es", "MX")
+        )
+        val date = Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .format(formatter)
+        return "Pedidos del $date"
+    }
+
 
     const val FORMAT_DATE1 = "dd / MMMM / YYYY"
     const val FORMAT_DATE2 = "dd/MMMM/yy"

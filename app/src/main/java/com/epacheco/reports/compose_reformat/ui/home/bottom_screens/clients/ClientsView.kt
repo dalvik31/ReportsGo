@@ -13,13 +13,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +40,9 @@ import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.general_components.ClientCompactItem
 import com.epacheco.reports.compose_reformat.general_components.Header
 import com.epacheco.reports.compose_reformat.general_components.SearchBarElement
+import com.epacheco.reports.compose_reformat.general_components.SwipeAction
+import com.epacheco.reports.compose_reformat.general_components.SwipeRevealActions
+import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
 import com.epacheco.reports.compose_reformat.model.clients.Client
 import com.epacheco.reports.compose_reformat.ui.theme.GreenColor
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
@@ -52,9 +62,11 @@ fun ClientsView(
     inputName: String? = null,
     onNavigateToProfile: (() -> Unit)? = null,
     onNavigateToCreateClient: ((String?) -> Unit)? = null,
-    onPhoneClick: ((String) -> Unit)? = null
+    onPhoneClick: ((String) -> Unit)? = null,
+    onDeleteClient: ((Client) -> Unit)? = null
 ) {
     val state = rememberPullToRefreshState()
+    var clientToDelete by remember { mutableStateOf<Client?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Header(
@@ -106,7 +118,13 @@ fun ClientsView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
+                    if (!inputName.isNullOrBlank()) {
+                        Text(
+                            text = "Sin resultados",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else Image(
                         painter = painterResource(R.drawable.ic_vector_clients_empty),
                         contentDescription = null,
                         modifier = Modifier.clickable {
@@ -123,36 +141,76 @@ fun ClientsView(
                 ) {
 
 
-                    items(clientsList) { client ->
+                    items(clientsList, key = { it.id }) { client ->
 
                         val clientName = client.name.plus(" ").plus(client.lastNanme)
                         val isGeneric = client.id == Constants.ID_GENERIC_SALES
 
-                        ClientCompactItem(
-                            text = if(isGeneric) stringResource(R.string.client_generic_name) else clientName,
-                            contentText = if (isGeneric) null else client.debt.toCurrencyFormat(),
-                            contentTextColor = if (isGeneric) GreenColor else null,
-                            secondaryText = client.phone.ifEmpty { null },
-                            onClick = {
-                                onClientSelected.invoke(client)
-                            },
-                            onLongClick = {
-                                onNavigateToCreateClient?.invoke(client.id)
-                            },
-                            avatarLetters = if (isGeneric) null else clientName.initials(),
-                            avatarIcon = if (isGeneric) ImageVector.vectorResource(R.drawable.ic_vector_account) else null,
-                            badgeText = if (isGeneric) "General" else null,
-                            progressLimit = client.geProgressLimit(),
-                            phoneClick = {
-                                onPhoneClick?.invoke(client.phone)
+                        val itemContent: @Composable () -> Unit = {
+                            ClientCompactItem(
+                                text = if(isGeneric) stringResource(R.string.client_generic_name) else clientName,
+                                contentText = if (isGeneric) null else client.debt.toCurrencyFormat(),
+                                contentTextColor = if (isGeneric) GreenColor else null,
+                                secondaryText = client.phone.ifEmpty { null },
+                                onClick = {
+                                    onClientSelected.invoke(client)
+                                },
+                                avatarLetters = if (isGeneric) null else clientName.initials(),
+                                avatarIcon = if (isGeneric) ImageVector.vectorResource(R.drawable.ic_vector_account) else null,
+                                badgeText = if (isGeneric) "General" else null,
+                                progressLimit = client.geProgressLimit(),
+                                phoneClick = {
+                                    onPhoneClick?.invoke(client.phone)
+                                }
+                            )
+                        }
+
+                        if (isGeneric) {
+                            // El genérico no se edita ni se elimina: sin swipe.
+                            itemContent()
+                        } else {
+                            SwipeRevealActions(
+                                actions = listOf(
+                                    SwipeAction(
+                                        label = "Editar",
+                                        icon = Icons.Filled.Edit,
+                                        backgroundColor = Color(0xFF34C759),
+                                        onClick = {
+                                            onNavigateToCreateClient?.invoke(client.id)
+                                        }
+                                    ),
+                                    SwipeAction(
+                                        label = "Eliminar",
+                                        icon = Icons.Filled.Delete,
+                                        backgroundColor = Color(0xFFFF3B30),
+                                        onClick = { clientToDelete = client }
+                                    )
+                                )
+                            ) {
+                                itemContent()
                             }
-                        )
+                        }
                     }
                 }
             }
 
         }
 
+    }
+
+    clientToDelete?.let { client ->
+        ReportsDialog(
+            imgDialog = R.drawable.ic_vector_remove,
+            dialogTitle = stringResource(R.string.msg_delete_order_title),
+            dialogSubTitle = stringResource(R.string.confirm_delete_client),
+            confirmButtonText = stringResource(R.string.btn_ok),
+            cancelButtonText = stringResource(R.string.btn_cancel),
+            onDismissRequest = { clientToDelete = null },
+            onConfirmation = {
+                clientToDelete = null
+                onDeleteClient?.invoke(client)
+            }
+        )
     }
 }
 

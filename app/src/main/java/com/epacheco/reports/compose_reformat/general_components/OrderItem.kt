@@ -6,11 +6,14 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +25,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +54,14 @@ import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.model.orders.Order
 import com.epacheco.reports.compose_reformat.model.orders.Season
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
+import com.epacheco.reports.compose_reformat.ui.theme.GreenColor
 import com.epacheco.reports.compose_reformat.ui.theme.White
 import com.epacheco.reports.compose_reformat.utils.DateUtils
 import com.epacheco.reports.compose_reformat.utils.DateUtils.FORMAT_DATE5
-import com.epacheco.reports.compose_reformat.utils.Utils.getCardBackground
+import com.epacheco.reports.compose_reformat.utils.extensions.toColor
 
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun OrderItem(
     order: Order,
@@ -67,12 +75,32 @@ fun OrderItem(
     showEditBtn: Boolean = true
 ) {
 
+    // Barra izquierda: verde si ya se compró; si no, el primer color
+    // elegido (gris si es personalizado sin código).
+    val firstColorCode = order.getOrderColors().firstOrNull()?.second.orEmpty()
+    val barColor = when {
+        order.orderBuy -> GreenColor
+        firstColorCode.isNotEmpty() -> runCatching { firstColorCode.toColor() }
+            .getOrDefault(Color.Gray)
+        else -> Color.Gray
+    }
+
     Surface(color = Color.Transparent) {
         Card(
             modifier = Modifier
                 .padding(vertical = 8.dp, horizontal = 8.dp)
                 .fillMaxWidth()
-                .alpha(if (isSelectedItem) 0.5f else 1f)
+                .then(
+                    if (isSelectedItem) {
+                        Modifier.border(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
                 .wrapContentHeight()
                 .combinedClickable(
                     onClick = {
@@ -89,7 +117,11 @@ fun OrderItem(
                 ),
             colors = CardColors(
                 contentColor = White,
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = if (order.orderBuy) {
+                    GreenColor.copy(alpha = 0.10f)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
                 disabledContentColor = Color.Transparent,
                 disabledContainerColor = Color.Transparent
             )
@@ -115,9 +147,7 @@ fun OrderItem(
                     modifier = Modifier
                         .width(4.dp)
                         .fillMaxHeight()
-                        .background(
-                            getCardBackground(order.orderSeason)
-                        )
+                        .background(barColor)
                 )
                 Column(
                     Modifier.wrapContentHeight(),
@@ -138,15 +168,30 @@ fun OrderItem(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (order.orderBuy && !isModeSelected) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .background(GreenColor, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
                             Box(modifier = Modifier.weight(1f, fill = false)) {
                                 Text(
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.Start,
-                                    textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
+                                    textDecoration = TextDecoration.None,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .alpha(if (order.orderBuy) 0.5f else 1f),
+                                        .fillMaxWidth(),
                                     text = order.orderName.replaceFirstChar { it.titlecase() },
                                     style = MaterialTheme.typography.titleSmall
                                 )
@@ -192,10 +237,9 @@ fun OrderItem(
                                 modifier = Modifier
                                     .wrapContentWidth()
                                     .fillMaxWidth()
-                                    .padding(start = 8.dp)
-                                    .alpha(if (order.orderBuy) 0.5f else 1f),
-                                text = order.orderDescription,
-                                textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
+                                    .padding(start = 8.dp),
+                                        text = order.orderDescription,
+                                textDecoration = TextDecoration.None,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -214,38 +258,57 @@ fun OrderItem(
                             IconInfoItem(
                                 icon = ImageVector.vectorResource(R.drawable.ic_vector_account),
                                 text = clientName,
-                                textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
-                                alpha = if (order.orderBuy) 0.5f else 1f
+                                textDecoration = TextDecoration.None,
+                                alpha = 1f
                             )
                         }
 
                         IconInfoItem(
                             icon = ImageVector.vectorResource(R.drawable.ic_vector_activity),
                             text = DateUtils.dateFormat(order.dateMillis.toString(), FORMAT_DATE5),
-                            textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
-                            alpha = if (order.orderBuy) 0.5f else 1f,
+                            textDecoration = TextDecoration.None,
+                            alpha = 1f,
                         )
                     }
                     Spacer(modifier = Modifier.padding(vertical = 8.dp))
 
 
-                    val orderOptions = order.getOrderOptions()
-                    if (orderOptions.isNotEmpty()) {
-                        Row(
+                    val orderSizes = order.getOrderSizes()
+                    val orderColors = order.getOrderColors()
+                    if (orderSizes.isNotEmpty() || orderColors.isNotEmpty() ||
+                        order.orderGender.isNotEmpty()
+                    ) {
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier
-                                .padding(start = 8.dp)
+                                .padding(start = 8.dp, end = 8.dp)
                                 .fillMaxWidth()
                         ) {
-                            orderOptions.forEach { tag ->
+                            orderSizes.forEach { size ->
                                 TagPillItem(
-                                    text = tag,
-                                    backgroundColor = MaterialTheme.colorScheme.primary,
-                                    textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
-                                    if (order.orderBuy) 0.5f else 1f
+                                    text = size,
+                                    backgroundColor = MaterialTheme.colorScheme.primary
                                 )
                             }
-
+                            orderColors.forEach { (colorName, colorCode) ->
+                                TagPillItem(
+                                    text = colorName,
+                                    backgroundColor = MaterialTheme.colorScheme.primary,
+                                    dotColor = if (colorCode.isNotEmpty()) {
+                                        runCatching { colorCode.toColor() }
+                                            .getOrDefault(Color.Gray)
+                                    } else {
+                                        Color.Gray
+                                    }
+                                )
+                            }
+                            if (order.orderGender.isNotEmpty()) {
+                                TagPillItem(
+                                    text = order.orderGender,
+                                    backgroundColor = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.padding(vertical = 8.dp))
@@ -278,8 +341,8 @@ fun OrderItem(
                                     },
                                     icon = ImageVector.vectorResource(R.drawable.ic_map_search),
                                     text = order.address,
-                                    textDecoration = if (order.orderBuy) TextDecoration.LineThrough else TextDecoration.None,
-                                    alpha = if (order.orderBuy) 0.5f else 1f,
+                                    textDecoration = TextDecoration.None,
+                                    alpha = 1f,
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
 

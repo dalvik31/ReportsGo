@@ -1,24 +1,33 @@
 package com.epacheco.reports.compose_reformat.ui.account
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +50,11 @@ fun AccountView(
     onLoginClicked: (() -> Unit)? = null,
     onLoginGoogleClicked: (() -> Unit)? = null,
     onPasswordClicked: (() -> Unit)? = null,
-    onRegisterClicked: (() -> Unit)? = null
+    onRegisterClicked: (() -> Unit)? = null,
+    errorMessage: String? = null,
+    infoMessage: String? = null,
+    showResendAction: Boolean = false,
+    onResendClick: (() -> Unit)? = null
 
 ) {
 
@@ -91,6 +104,26 @@ fun AccountView(
             fontWeight = FontWeight.Bold
         )
 
+        if (errorMessage != null || infoMessage != null) {
+            Spacer(Modifier.padding(top = 16.dp))
+            if (errorMessage != null) {
+                AuthBanner(
+                    message = errorMessage,
+                    isError = true,
+                    showResendAction = showResendAction,
+                    onResendClick = onResendClick
+                )
+            } else if (infoMessage != null) {
+                AuthBanner(
+                    message = infoMessage,
+                    isError = false,
+                    showResendAction = showResendAction ||
+                            infoMessage.contains("confirmación", ignoreCase = true),
+                    onResendClick = onResendClick
+                )
+            }
+        }
+
         Spacer(Modifier.padding(top = 24.dp))
         ButtonItem(
             textButton = stringResource(id = R.string.register_screen_btn_login).uppercase(),
@@ -123,6 +156,61 @@ fun AccountView(
         Spacer(Modifier.padding(top = 48.dp))
     }
 
+}
+
+
+/** Banner suave como iOS: fondo tintado, icono circular y texto a la izquierda. */
+@Composable
+private fun AuthBanner(
+    message: String,
+    isError: Boolean,
+    showResendAction: Boolean,
+    onResendClick: (() -> Unit)?
+) {
+    val accent = if (isError) Color(0xFFFF3B30) else Color(0xFF34C759)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(accent.copy(alpha = 0.10f))
+            .padding(12.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(accent),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (isError) "!" else "✓",
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Start
+            )
+            if (showResendAction) {
+                Spacer(Modifier.padding(top = 4.dp))
+                Text(
+                    text = "Reenviar correo",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable { onResendClick?.invoke() }
+                )
+            }
+        }
+    }
 }
 
 @Preview(showSystemUi = false, showBackground = true)

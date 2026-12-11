@@ -15,6 +15,7 @@ interface AuthenticationRepository {
     suspend fun signUp(email: String, password: String): SignUpUseCase.Output
     suspend fun signInWithGoogle(idToken: String): SignInWithGoogleUseCase.Output
     suspend fun resendConfirmationEmail(email: String): Result<Unit>
+    suspend fun resetPasswordForEmail(email: String): Result<Unit>
     suspend fun exchangeCodeForSession(code: String): Result<Unit>
     suspend fun verifyEmail(tokenHash: String): Result<Unit>
     suspend fun signOut(): SignOutUseCase.Output

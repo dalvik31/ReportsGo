@@ -20,6 +20,7 @@ import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.epacheco.reports.compose_reformat.utils.extensions.gotoApplicationContact
 import com.epacheco.reports.compose_reformat.model.clients.Client
 import com.epacheco.reports.compose_reformat.utils.Constants
+import java.text.Normalizer
 @Composable
 fun ClientsScreen(
     clientsViewModel: ClientsViewModel = hiltViewModel<ClientsViewModel>(),
@@ -47,7 +48,11 @@ fun ClientsScreen(
                 clientsViewModel.handleIntent(ClientUiIntent.Error())
             })
     }
-    val listToShow = if (!isSelectableClient && uiState.clientName.isEmpty()) {
+    // El genérico solo aparece si no hay búsqueda o si coincide con ella.
+    val genericMatchesSearch = uiState.clientName.isBlank() ||
+            Constants.ID_GENERIC_SALES.normalizedForSearch()
+                .contains(uiState.clientName.normalizedForSearch())
+    val listToShow = if (!isSelectableClient && genericMatchesSearch) {
         listOf(
             Client(
                 id = Constants.ID_GENERIC_SALES,
@@ -85,7 +90,10 @@ fun ClientsScreen(
             showPhoneDialog = true
             Log.e("phoneClick", "ClientsScreen: ${it}")
         },
-        genericTotalSold = uiState.genericTotalSold
+        genericTotalSold = uiState.genericTotalSold,
+        onDeleteClient = { client ->
+            clientsViewModel.handleIntent(ClientUiIntent.DeleteClient(client.id))
+        }
     )
 
     if (showPhoneDialog) {
@@ -111,3 +119,7 @@ fun ClientsScreenPreview() {
         ClientsView()
     }
 }
+/** Minúsculas y sin acentos, para buscar como en iOS. */
+private fun String.normalizedForSearch(): String =
+    Normalizer.normalize(lowercase().trim(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")

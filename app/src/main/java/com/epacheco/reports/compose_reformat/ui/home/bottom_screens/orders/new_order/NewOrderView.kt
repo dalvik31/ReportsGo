@@ -2,13 +2,19 @@ package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.orders.new_
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -27,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -45,7 +53,6 @@ import com.epacheco.reports.compose_reformat.general_components.TextButtonItem
 import com.epacheco.reports.compose_reformat.general_components.SecondaryItem
 import com.epacheco.reports.compose_reformat.general_components.TextDivider
 import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
-import com.epacheco.reports.compose_reformat.general_components.dialogs.color_picker.ColorPickerDialog
 import com.epacheco.reports.compose_reformat.general_components.dialogs.picker_dialog.PickerDialog
 import com.epacheco.reports.compose_reformat.model.clients.Client
 import com.epacheco.reports.compose_reformat.ui.theme.GrayLight
@@ -54,6 +61,7 @@ import com.epacheco.reports.compose_reformat.utils.extensions.toColor
 import com.epacheco.reports.compose_reformat.utils.extensions.toHexString
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NewOrderView(
     clientSelected: Client? = null,
@@ -85,10 +93,8 @@ fun NewOrderView(
 
     val listColorNames = stringArrayResource(R.array.colors_name_array)
     val listColorCode = stringArrayResource(R.array.colors_code_array)
-    var colorPickerOpen by rememberSaveable { mutableStateOf(false) }
-    var sizePickerOpen by rememberSaveable { mutableStateOf(false) }
-    var sizeNumericPickerOpen by rememberSaveable { mutableStateOf(false) }
     var genderPickerOpen by rememberSaveable { mutableStateOf(false) }
+    var customColor by rememberSaveable { mutableStateOf("") }
     var showDialogConfirmDeleteOrder by remember { mutableStateOf(false) }
 
     var currentlySelected by rememberSaveable(saver = colourSaver()) {
@@ -218,46 +224,121 @@ fun NewOrderView(
             }
 
 
-            InputTextField(
-                modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .clickable {
-                        if (onInputIsNumericSize) {
-                            sizeNumericPickerOpen = true
-                        } else sizePickerOpen = true
-
-                    },
-                textHint = stringResource(R.string.new_order_size_desc),
-                textValue = inputSize ?: "",
-                enable = false
+            // Pills multi-talla: tap agrega, tap en la agregada quita.
+            // Se guarda separado por comas en order_size.
+            val selectedSizes = parseCommaList(inputSize)
+            val catalogSizes = stringArrayResource(
+                if (onInputIsNumericSize) R.array.number_sizes_array
+                else R.array.sizes_array
+            ).toList()
+            Text(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                text = stringResource(R.string.new_order_size_desc),
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.W400
             )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                (catalogSizes + selectedSizes.filter { it !in catalogSizes })
+                    .forEach { size ->
+                        val isSelected = size in selectedSizes
+                        SelectablePill(text = size, selected = isSelected) {
+                            val updated = if (isSelected) {
+                                selectedSizes - size
+                            } else {
+                                selectedSizes + size
+                            }
+                            onInputSizeChanged?.invoke(updated.joinToString(", "))
+                        }
+                    }
+            }
 
             Spacer(modifier = Modifier.padding(8.dp))
 
+            // Pills multi-color con punto de color; el personalizado
+            // va sin código (gris en la tarjeta). Nombres y códigos se
+            // guardan separados por comas, alineados por posición.
+            val selectedColors = parseSelectedColors(inputColor, inputColorCode)
+            val catalogColors = listColorNames.zip(listColorCode.toList())
+            Text(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                text = stringResource(R.string.new_order_color_desc),
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.W400
+            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val catalogNames = catalogColors.map { it.first }
+                val allColors = catalogColors +
+                        selectedColors.filter { it.first !in catalogNames }
+                allColors.forEach { (colorName, colorCode) ->
+                    val isSelected = selectedColors.any { it.first == colorName }
+                    SelectablePill(
+                        text = colorName,
+                        selected = isSelected,
+                        dotColor = if (colorCode.isNotEmpty()) {
+                            runCatching { colorCode.toColor() }
+                                .getOrDefault(Color.Gray)
+                        } else {
+                            Color.Gray
+                        }
+                    ) {
+                        val updated = if (isSelected) {
+                            selectedColors.filter { it.first != colorName }
+                        } else {
+                            selectedColors + (colorName to colorCode)
+                        }
+                        onInputColorChanged?.invoke(
+                            updated.joinToString(", ") { it.first }
+                        )
+                        onInputColorCodeChanged?.invoke(
+                            updated.joinToString(", ") { it.second }
+                        )
+                    }
+                }
+            }
             Row(
-                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
-
                 InputTextField(
-                    modifier = Modifier
-                        .padding(horizontal = 24.dp)
-                        .weight(1f),
-                    textHint = stringResource(R.string.new_order_color_desc),
-                    textValue = inputColor ?: "",
-                    onTextChange = { onInputColorChanged?.invoke(it) },
+                    modifier = Modifier.weight(1f),
+                    textHint = "Otro color",
+                    textValue = customColor,
+                    onTextChange = { customColor = it },
                     capitalization = KeyboardCapitalization.Sentences,
                 )
-                IconButton(
-                    modifier = Modifier
-                        .padding(end = 24.dp)
-                        .background(GrayLight, shape = CircleShape),
+                TextButton(
+                    enabled = customColor.isNotBlank() &&
+                            selectedColors.none {
+                                it.first.equals(customColor.trim(), ignoreCase = true)
+                            },
                     onClick = {
-                        colorPickerOpen = true
-                    }) {
-
-                    GetBtnSelectColor(inputColor ?: "")
+                        val updated = selectedColors + (customColor.trim() to "")
+                        onInputColorChanged?.invoke(
+                            updated.joinToString(", ") { it.first }
+                        )
+                        onInputColorCodeChanged?.invoke(
+                            updated.joinToString(", ") { it.second }
+                        )
+                        customColor = ""
+                    }
+                ) {
+                    Text(text = "Agregar")
                 }
             }
 
@@ -320,48 +401,12 @@ fun NewOrderView(
 
 
 
-    if (sizeNumericPickerOpen) {
-        PickerDialog(
-            items = stringArrayResource(R.array.number_sizes_array),
-            onDismiss = { sizeNumericPickerOpen = false },
-            onValueSelected = {
-                onInputSizeChanged?.invoke(it)
-            }
-        )
-    }
-
-    if (sizePickerOpen) {
-        PickerDialog(
-            items = stringArrayResource(R.array.sizes_array),
-            onDismiss = { sizePickerOpen = false },
-            onValueSelected = {
-                onInputSizeChanged?.invoke(it)
-            }
-        )
-    }
-
     if (genderPickerOpen) {
         PickerDialog(
             items = stringArrayResource(R.array.gender_array),
             onDismiss = { genderPickerOpen = false },
             onValueSelected = {
                 onInputGenderChanged?.invoke(it)
-            }
-        )
-    }
-
-    if (colorPickerOpen) {
-        val colorPosition = colorPosition(inputColorCode ?: "")
-        if (colorPosition > -1) {
-            currentlySelected = listColorCode[colorPosition].toColor()
-        }
-        ColorPickerDialog(
-            onDismiss = { colorPickerOpen = false },
-            currentlySelected = currentlySelected,
-            onColorSelected = { color, index ->
-                currentlySelected = color
-                onInputColorChanged?.invoke(listColorNames[index])
-                onInputColorCodeChanged?.invoke(color.toHexString())
             }
         )
     }
@@ -381,6 +426,70 @@ fun NewOrderView(
                 showDialogConfirmDeleteOrder = false
                 onDeleteOrder?.invoke()
             }
+        )
+    }
+}
+
+private fun parseCommaList(value: String?): List<String> =
+    (value ?: "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+private fun parseSelectedColors(
+    names: String?,
+    codes: String?
+): List<Pair<String, String>> {
+    val colorNames = parseCommaList(names)
+    // Sin filtrar vacíos: el código vacío es el color personalizado
+    // y su posición debe seguir alineada con el nombre.
+    val colorCodes = (codes ?: "").split(",").map { it.trim() }
+    return colorNames.mapIndexed { index, name ->
+        name to (colorCodes.getOrNull(index) ?: "")
+    }
+}
+
+@Composable
+private fun SelectablePill(
+    text: String,
+    selected: Boolean,
+    dotColor: Color? = null,
+    onClick: () -> Unit
+) {
+    val backgroundColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(backgroundColor)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                shape = CircleShape
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (dotColor != null) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
+                    .border(1.dp, Color.Gray.copy(alpha = 0.5f), CircleShape)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(
+            text = if (selected) "$text  ✕" else text,
+            color = contentColor,
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

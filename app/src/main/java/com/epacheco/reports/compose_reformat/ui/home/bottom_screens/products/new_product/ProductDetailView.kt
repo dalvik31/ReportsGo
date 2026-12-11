@@ -17,6 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +62,7 @@ import com.epacheco.reports.compose_reformat.general_components.dialogs.picker_d
 import com.epacheco.reports.compose_reformat.ui.home.bottom_screens.orders.new_order.GetBtnSelectColor
 import com.epacheco.reports.compose_reformat.ui.home.bottom_screens.orders.new_order.colorPosition
 import com.epacheco.reports.compose_reformat.ui.home.bottom_screens.orders.new_order.colourSaver
+import com.epacheco.reports.compose_reformat.ui.theme.Black
 import com.epacheco.reports.compose_reformat.ui.theme.GrayDark
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 import com.epacheco.reports.compose_reformat.ui.theme.White
@@ -148,6 +154,29 @@ fun NewProductView(
             }
 
 
+        }
+
+        Button(
+            onClick = { onUpdateProfilePictureClicked?.invoke() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Black,
+                contentColor = White
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Photo,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (urlImg == null) "Seleccionar foto" else "Cambiar foto",
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Spacer(Modifier.padding(vertical = 8.dp))

@@ -100,7 +100,13 @@ fun ProductsView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
+                    if (!inputName.isNullOrBlank() && !isRefreshing) {
+                        Text(
+                            text = "Sin resultados",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else Image(
                         painter = painterResource(R.drawable.ic_vector_products_empty),
                         contentDescription = null,
                         modifier = Modifier.clickable {

@@ -48,17 +48,28 @@ data class Order(
         dateMillis = 0L
     )
 
+    /** Tallas elegidas; en BD van separadas por comas en order_size. */
+    fun getOrderSizes(): List<String> = parseCommaList(orderSize)
+
+    /** Colores elegidos con su código ("" si es personalizado sin código). */
+    fun getOrderColors(): List<Pair<String, String>> {
+        val names = parseCommaList(orderColor)
+        // Sin filtrar vacíos: un código vacío es un color personalizado
+        // y su posición debe seguir alineada con el nombre.
+        val codes = (orderColorCode ?: "").split(",").map { it.trim() }
+        return names.mapIndexed { index, name -> name to (codes.getOrNull(index) ?: "") }
+    }
+
     fun getOrderOptions(): List<String> {
         val orderOptionsList = arrayListOf<String>()
-        orderSize.isNotEmpty().let {
-            orderOptionsList.add(orderSize)
-        }
-        orderColor.isNotEmpty().let {
-            orderOptionsList.add(orderColor)
-        }
-        orderGender.isNotEmpty().let {
+        orderOptionsList.addAll(getOrderSizes())
+        orderOptionsList.addAll(getOrderColors().map { it.first })
+        if (orderGender.isNotEmpty()) {
             orderOptionsList.add(orderGender)
         }
         return orderOptionsList
     }
+
+    private fun parseCommaList(value: String): List<String> =
+        value.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 }

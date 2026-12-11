@@ -1,16 +1,16 @@
 package com.epacheco.reports.compose_reformat.ui.home.bottom_screens.products
 
-import android.os.Handler
-import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import com.epacheco.reports.compose_reformat.domain.products.GetProductsByNameUseCase
 import com.epacheco.reports.compose_reformat.firebase.Resource
+import com.epacheco.reports.compose_reformat.model.products.Product
 import com.epacheco.reports.compose_reformat.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.Normalizer
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,7 +19,8 @@ class ProductsViewModel @Inject constructor(
 ) :
     BaseViewModel() {
 
-    private var handler: Handler? = null
+    private var allProducts: List<Product> =
+        emptyList()
 
     private val _inputProductName = MutableStateFlow("")
     val inputProductName: StateFlow<String> = _inputProductName
@@ -36,45 +37,52 @@ class ProductsViewModel @Inject constructor(
     }
 
     private fun downloadProducts() {
-        getHandler()?.removeCallbacksAndMessages(null)
-        val productNameToSearch = _inputProductName.value.ifEmpty { null }
-        if (productNameToSearch != null) {
-            getHandler()?.postDelayed({
-                getProductsByName(productNameToSearch)
-            }, 1000)
-        } else {
-            getProductsByName(null)
-        }
+        // Siempre se trae la lista completa; el filtro es local.
+        getProductsByName(null)
     }
 
     fun getProductsByName(productNameToSearch: String? = null) = viewModelScope.launch {
         loading(true)
-        when (val productsResponse = productsByNameUseCase(productNameToSearch)) {
+        when (val productsResponse = productsByNameUseCase(null)) {
             is Resource.Failure -> {
                 setErrorMsg(productsResponse.exception.message)
             }
 
             is Resource.Success -> {
-                _uiState.update {
-                    it.copy(
-                        listProducts = productsResponse.result
-                    )
-                }
+                allProducts = productsResponse.result
+                applyFilter(productNameToSearch ?: _inputProductName.value)
             }
         }
         loading(false)
     }
 
-    fun onInputNameChanged(inputName: String) {
-        _inputProductName.value = inputName
-        downloadProducts()
+    private fun applyFilter(query: String) {
+        val normalizedQuery = query.normalizedForSearch()
+        _uiState.update {
+            it.copy(
+                listProducts = if (normalizedQuery.isEmpty()) {
+                    allProducts
+                } else {
+                    allProducts.filter { product ->
+                        product.productName.normalizedForSearch()
+                            .contains(normalizedQuery)
+                    }
+                }
+            )
+        }
     }
 
-    fun getHandler(): Handler? {
-        if (handler == null) {
-            handler = Handler(Looper.getMainLooper())
+    private fun String.normalizedForSearch(): String =
+        Normalizer.normalize(trim().lowercase(), Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+
+    fun onInputNameChanged(inputName: String) {
+        _inputProductName.value = inputName
+        if (allProducts.isEmpty()) {
+            downloadProducts()
+        } else {
+            applyFilter(inputName)
         }
-        return handler
     }
 
     override fun setErrorMsg(msgError: String?) {

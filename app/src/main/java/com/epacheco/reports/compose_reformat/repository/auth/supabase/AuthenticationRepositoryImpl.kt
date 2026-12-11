@@ -118,6 +118,14 @@ class AuthenticationRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun resetPasswordForEmail(email: String): Result<Unit> =
+        runCatching {
+            auth.resetPasswordForEmail(
+                email = email,
+                redirectUrl = "myapp://reset-password"
+            )
+        }
+
     override suspend fun exchangeCodeForSession(code: String): Result<Unit> =
         runCatching {
             auth.exchangeCodeForSession(code = code, saveSession = true)

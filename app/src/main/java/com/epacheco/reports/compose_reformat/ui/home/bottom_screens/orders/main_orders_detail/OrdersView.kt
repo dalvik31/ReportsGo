@@ -19,13 +19,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +48,9 @@ import androidx.compose.ui.unit.sp
 import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.general_components.Header
 import com.epacheco.reports.compose_reformat.general_components.OrderItem
+import com.epacheco.reports.compose_reformat.general_components.SwipeAction
+import com.epacheco.reports.compose_reformat.general_components.SwipeRevealActions
+import com.epacheco.reports.compose_reformat.general_components.dialogs.ReportsDialog
 import com.epacheco.reports.compose_reformat.general_components.TextDivider
 import com.epacheco.reports.compose_reformat.model.orders.Order
 import com.epacheco.reports.compose_reformat.ui.theme.GreenColor
@@ -62,6 +70,7 @@ fun OrdersView(
     onOrderClick: ((Order?) -> Unit)? = null,
     onCreateOrderClick: (() -> Unit)? = null,
     onEditOrderClick: ((Order) -> Unit)? = null,
+    onDeleteOrderClick: ((Order) -> Unit)? = null,
     moveSelectedItems: ((List<Order>) -> Unit)? = null,
     onUpdateStatusOrderClick: ((Order) -> Unit)? = null,
     onOrderLocationClick: ((latitude: Double, longitude: Double) -> Unit)? = null,
@@ -72,6 +81,7 @@ fun OrdersView(
 ) {
 
     val selectedItems = remember { mutableStateListOf<Order>() }
+    var orderToDelete by remember { mutableStateOf<Order?>(null) }
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
 
@@ -171,33 +181,59 @@ fun OrdersView(
 
                             val isSelected = selectedItems.contains(index)
 
-                            OrderItem(
-                                order = orderList[order],
-                                onOrderClick = {
-                                    onUpdateStatusOrderClick?.invoke(orderList[order])
-                                },
-                                onOrderLongClick = {
-                                    if (isSelected) selectedItems.remove(index)
-                                    else selectedItems.add(index)
-                                    onOrderClick?.invoke(orderList[order])
-                                },
-                                isModeSelected = isSelectedMode,
-                                onEditOrderClick = {
-                                    onEditOrderClick?.invoke(it)
-                                },
-                                isSelectedItem = isSelected,
-                                onOrderCheckedClick = {
-                                    if (isSelected) selectedItems.remove(index)
-                                    else selectedItems.add(index)
-                                    if (selectedItems.isEmpty()) {
-                                        selectedItems.clear()
-                                        onOrderClick?.invoke(null)
-                                    }
-                                },
-                                onOrderLocationClick = { latitude, longitude ->
-                                    onOrderLocationClick?.invoke(latitude, longitude)
-                                }
-                            )
+                            // Swipe a la izquierda: editar y eliminar
+                            // (con confirmación). En modo selección se
+                            // desactiva para no interferir con mover.
+                            SwipeRevealActions(
+                                enabled = !isSelectedMode,
+                                actions = listOf(
+                                    SwipeAction(
+                                        label = "Editar",
+                                        icon = Icons.Filled.Edit,
+                                        backgroundColor = Color(0xFF34C759),
+                                        onClick = {
+                                            onEditOrderClick?.invoke(orderList[order])
+                                        }
+                                    ),
+                                    SwipeAction(
+                                        label = "Eliminar",
+                                        icon = Icons.Filled.Delete,
+                                        backgroundColor = Color(0xFFFF3B30),
+                                        onClick = { orderToDelete = orderList[order] }
+                                    )
+                                )
+                            ) {
+                                OrderItem(
+                                    order = orderList[order],
+                                    onOrderClick = {
+                                        onUpdateStatusOrderClick?.invoke(orderList[order])
+                                    },
+                                    onOrderLongClick = {
+                                        if (isSelected) selectedItems.remove(index)
+                                        else selectedItems.add(index)
+                                        onOrderClick?.invoke(orderList[order])
+                                    },
+                                    isModeSelected = isSelectedMode,
+                                    onEditOrderClick = {
+                                        onEditOrderClick?.invoke(it)
+                                    },
+                                    isSelectedItem = isSelected,
+                                    onOrderCheckedClick = {
+                                        if (isSelected) selectedItems.remove(index)
+                                        else selectedItems.add(index)
+                                        if (selectedItems.isEmpty()) {
+                                            selectedItems.clear()
+                                            onOrderClick?.invoke(null)
+                                        }
+                                    },
+                                    onOrderLocationClick = { latitude, longitude ->
+                                        onOrderLocationClick?.invoke(latitude, longitude)
+                                    },
+                                    // Editar ahora es con swipe; el icono solo
+                                    // se muestra en modo selección (check/círculo).
+                                    showEditBtn = isSelectedMode
+                                )
+                            }
                         }
                     }
                 }
@@ -256,6 +292,24 @@ fun OrdersView(
             }
         }
 
+    }
+
+    orderToDelete?.let { order ->
+        ReportsDialog(
+            imgDialog = R.drawable.ic_vector_remove,
+            dialogTitle = stringResource(R.string.msg_delete_order_title),
+            dialogSubTitle = stringResource(
+                R.string.msg_delete_order_list_body,
+                order.orderName
+            ),
+            confirmButtonText = stringResource(R.string.btn_ok),
+            cancelButtonText = stringResource(R.string.btn_cancel),
+            onDismissRequest = { orderToDelete = null },
+            onConfirmation = {
+                orderToDelete = null
+                onDeleteOrderClick?.invoke(order)
+            }
+        )
     }
 }
 
