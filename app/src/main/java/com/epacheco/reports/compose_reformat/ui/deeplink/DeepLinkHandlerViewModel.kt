@@ -30,7 +30,18 @@ class DeepLinkHandlerViewModel @Inject constructor(
                         )
                 },
                 onFailure = {
-
+                    // Antes este bloque estaba VACÍO: si handleDeeplinks ya
+                    // había intercambiado el mismo code (carrera por el
+                    // code PKCE, que solo se puede canjear una vez), el
+                    // intercambio fallaba aquí y no se navegaba a ningún
+                    // lado: la app se quedaba en "Abriendo ReportsGo…".
+                    // Si llegamos aquí, la sesión normalmente ya la importó
+                    // handleDeeplinks, así que se navega igual (mismo
+                    // criterio que verifyEmailConfirmation en onFailure).
+                    _state.value =
+                        _state.value.copy(
+                            redirectDestination = RedirectDestination.EmailConfirmation
+                        )
                 }
             )
         }
