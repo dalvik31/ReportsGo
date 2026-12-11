@@ -36,15 +36,24 @@ class DeepLinkHandlerActivity : ComponentActivity() {
     private val viewModel: DeepLinkHandlerViewModel by viewModels()
 
     private var callback: ((String, String) -> Unit)? = null
+    private var navigated = false
 
     @OptIn(ExperimentalTime::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // NO saltar handleDeeplinks: el enlace de recuperación de Supabase
+        // llega con #access_token (no con ?code), y solo handleDeeplinks
+        // crea la sesión de recuperación a partir de ese fragmento.
         supabaseClient.handleDeeplinks(intent = intent,
             onSessionSuccess = { userSession ->
                 Log.d("LOGIN", "Log in successfully with user info: ${userSession.user}")
                 userSession.user?.apply {
                     callback?.invoke(email ?: "", createdAt.toString())
+                }
+                // La sesión ya está creada: si venía de recuperación,
+                // ir a la pantalla de contraseña nueva, no al Home.
+                if (intent.data?.host == "reset-password") {
+                    navigateToMainApp(openNewPassword = true)
                 }
             })
         setContent {
@@ -61,6 +70,9 @@ class DeepLinkHandlerActivity : ComponentActivity() {
                         // Success
                         navigateToMainApp()
                     }
+                    is RedirectDestination.PasswordRecovery -> {
+                        navigateToMainApp(openNewPassword = true)
+                    }
 
                     else -> Unit
                 }
@@ -71,15 +83,33 @@ class DeepLinkHandlerActivity : ComponentActivity() {
                     createdAtState.value = created
                 }
             }
-            navigateToMainApp()
+            // Respaldo: si la sesión no se crea en ~2s (el callback de
+            // handleDeeplinks no llegó), igual abrir la pantalla de
+            // contraseña nueva; al guardar saldrá el error si no hay sesión.
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(2000)
+                if (intent.data?.host == "reset-password") {
+                    navigateToMainApp(openNewPassword = true)
+                }
+            }
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                androidx.compose.material3.Text("Abriendo ReportsGo…")
+            }
         }
     }
 
-    private fun navigateToMainApp() {
+    private fun navigateToMainApp(openNewPassword: Boolean = false) {
+        if (navigated) return
+        navigated = true
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra(MainActivity.EXTRA_NEW_PASSWORD, openNewPassword)
         }
         startActivity(intent)
+        finish()
     }
 
     private fun handleDeepLink(intent: Intent) {
@@ -95,6 +125,11 @@ class DeepLinkHandlerActivity : ComponentActivity() {
                             viewModel.verifyEmailConfirmation(tokenHash)
                         }
                     }
+                } else if (code.isNotEmpty() && it.host == "reset-password") {
+                    // Solo si handleDeeplinks no creó ya la sesión (flujo PKCE).
+                    // Si el enlace traía #access_token, la sesión ya se creó
+                    // arriba y onSessionSuccess ya navegó a Nueva contraseña.
+                    viewModel.verifyPasswordRecovery(code)
                 } else if (code.isNotEmpty()) {
                     when (actionPath) {
                         "oauth", null -> {
@@ -108,4 +143,3 @@ class DeepLinkHandlerActivity : ComponentActivity() {
         }
     }
 }
-

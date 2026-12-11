@@ -179,4 +179,11 @@ class AuthenticationRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updatePassword(newPassword: String): Result<Unit> =
+        runCatching {
+            auth.updateUser {
+                password = newPassword
+            }
+        }
+
 }

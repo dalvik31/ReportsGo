@@ -19,4 +19,5 @@ interface AuthenticationRepository {
     suspend fun exchangeCodeForSession(code: String): Result<Unit>
     suspend fun verifyEmail(tokenHash: String): Result<Unit>
     suspend fun signOut(): SignOutUseCase.Output
+    suspend fun updatePassword(newPassword: String): Result<Unit>
 }

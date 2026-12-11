@@ -18,6 +18,8 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    companion object { const val EXTRA_NEW_PASSWORD = "extra_new_password" }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         intent?.extras?.classLoader = classLoader
@@ -31,6 +33,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold { paddingValues ->
                     ReportsNavHost(
                         modifier = Modifier.padding(paddingValues = paddingValues),
+                        openNewPassword = intent?.getBooleanExtra(EXTRA_NEW_PASSWORD, false) == true
                     )
                 }
             }
@@ -39,7 +42,6 @@ class MainActivity : ComponentActivity() {
 
 }
 
-
 @Preview
 @Composable
 fun ShowRegisterScreenPreview() {
@@ -47,4 +49,3 @@ fun ShowRegisterScreenPreview() {
         SplashView()
     }
 }
-

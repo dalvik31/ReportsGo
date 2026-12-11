@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.epacheco.reports.compose_reformat.ui.account.AccountScreen
 import com.epacheco.reports.compose_reformat.ui.home.HomeScreen
+import com.epacheco.reports.compose_reformat.ui.new_password.NewPasswordScreen
 import com.epacheco.reports.compose_reformat.ui.recovery_password.PasswordScreen
 import com.epacheco.reports.compose_reformat.ui.splash.SplashScreen
 import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
@@ -16,12 +17,14 @@ import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 fun ReportsNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    openNewPassword: Boolean = false,
 ) {
     ReportsGoTheme {
         NavHost(
             modifier = modifier,
             navController = navController,
-            startDestination = NavHostScreens.SplashRoute
+            startDestination = if (openNewPassword) NavHostScreens.NewPasswordRoute
+            else NavHostScreens.SplashRoute
         ) {
 
             composable<NavHostScreens.SplashRoute> {
@@ -59,6 +62,13 @@ fun ReportsNavHost(
                 HomeScreen(onNavigateToRegister = {
                     navController.navigate(NavHostScreens.RegisterRoute) {
                         popUpTo(NavHostScreens.HomeRoute) { inclusive = true }
+                    }
+                })
+            }
+            composable<NavHostScreens.NewPasswordRoute> {
+                NewPasswordScreen(onNavigateToLogin = {
+                    navController.navigate(NavHostScreens.RegisterRoute) {
+                        popUpTo(NavHostScreens.NewPasswordRoute) { inclusive = true }
                     }
                 })
             }

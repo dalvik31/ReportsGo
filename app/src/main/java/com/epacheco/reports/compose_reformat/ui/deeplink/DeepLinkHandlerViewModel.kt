@@ -50,4 +50,23 @@ class DeepLinkHandlerViewModel @Inject constructor(
             )
         }
     }
+
+    fun verifyPasswordRecovery(code: String) {
+        viewModelScope.launch {
+            authRepository.exchangeCodeForSession(code).fold(
+                onSuccess = {
+                    _state.value = _state.value.copy(
+                        redirectDestination = RedirectDestination.PasswordRecovery
+                    )
+                },
+                onFailure = {
+                    // Enlace vencido/usado: igual abrir la pantalla; al guardar
+                    // saldrá el banner de enlace expirado.
+                    _state.value = _state.value.copy(
+                        redirectDestination = RedirectDestination.PasswordRecovery
+                    )
+                }
+            )
+        }
+    }
 }

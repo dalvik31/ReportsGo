@@ -17,4 +17,7 @@ sealed interface NavHostScreens {
     @Serializable
     data object HomeRoute : NavHostScreens
 
+    @Serializable
+    data object NewPasswordRoute : NavHostScreens
+
 }

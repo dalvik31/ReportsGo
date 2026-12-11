@@ -7,4 +7,5 @@ data class DeepLinkHandlerState(
 sealed interface RedirectDestination {
     data object Idle : RedirectDestination
     data object EmailConfirmation : RedirectDestination
+    data object PasswordRecovery : RedirectDestination
 }
