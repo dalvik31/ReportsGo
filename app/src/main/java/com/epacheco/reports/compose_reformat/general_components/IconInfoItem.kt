@@ -24,20 +24,25 @@ import com.epacheco.reports.compose_reformat.ui.theme.ReportsGoTheme
 @Composable
 fun IconInfoItem(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
+    icon: ImageVector? = null,
     text: String,
     textDecoration: TextDecoration = TextDecoration.None,
     color: Color = MaterialTheme.colorScheme.primary,
     alpha: Float = 1f
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = color
-        )
-        Spacer(modifier = Modifier.width(4.dp))
+
+        icon?.let {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = color
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+        }
+
+
         Text(
             modifier = Modifier
                 .alpha(alpha),

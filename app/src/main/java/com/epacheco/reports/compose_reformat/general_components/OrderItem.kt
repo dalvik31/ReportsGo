@@ -339,7 +339,6 @@ fun OrderItem(
                                             )
                                         }
                                     },
-                                    icon = ImageVector.vectorResource(R.drawable.ic_map_search),
                                     text = order.address,
                                     textDecoration = TextDecoration.None,
                                     alpha = 1f,
@@ -376,7 +375,9 @@ fun OrderItemPreview() {
                 orderGender = "Genero",
                 orderClientName = "Cliente",
                 orderBuy = false,
-                address = "adree"
+                address = "adree",
+                locationLat = 12.9,
+                locationLong = 13.9
             ), isModeSelected = false, showEditBtn = true
         )
     }

@@ -226,7 +226,7 @@ class OrdersMainViewModel @Inject constructor(
         }
 
     override fun setErrorMsg(msgError: String?) {
-        _uiState.update { it.copy(errorMessage = null, successOperationMsg = null) }
+        _uiState.update { it.copy(errorMessage = msgError, successOperationMsg = null) }
     }
 
     override fun loading(showLoading: Boolean) {

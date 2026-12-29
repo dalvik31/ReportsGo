@@ -113,14 +113,20 @@ fun OrdersScreen(
         },
         moveSelectedItems = { itemsSelected ->
             onNavigateToCreateMainOrder?.invoke(itemsSelected, mainOrderId)
-            //ordersViewModel.handleIntent(OrdersUiIntent.MoveSelectedItems(itemsSelected))
-
         },
         onEditOrderClick = {
             onNavigateToEditOrder?.invoke(it.orderListId, it.orderId)
         },
         onOrderLocationClick = { latitude, longitude ->
             openGoogleMaps(context, latitude, longitude)
+        },
+        onDeleteOrderClick = {
+            ordersViewModel.handleIntent(
+                OrdersUiIntent.DeleteOrder(
+                    orderId = it.orderId,
+                    mainOrderId = it.orderListId
+                )
+            )
         }
     )
 
@@ -175,7 +181,8 @@ fun OrdersScreen(
 }
 
 fun openGoogleMaps(context: Context, latitude: Double, longitude: Double) {
-    val mapUri = "https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude&travelmode=driving".toUri()
+    val mapUri =
+        "https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude&travelmode=driving".toUri()
     val mapIntent = Intent(Intent.ACTION_VIEW, mapUri).apply {
         setPackage("com.google.android.apps.maps")
     }
