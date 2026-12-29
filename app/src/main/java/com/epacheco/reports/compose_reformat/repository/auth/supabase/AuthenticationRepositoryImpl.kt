@@ -11,12 +11,15 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import javax.inject.Inject
@@ -32,7 +35,31 @@ class AuthenticationRepositoryImpl @Inject constructor(
 
     override suspend fun currentUser(): CurrentUserUseCase.Output {
         return try {
-            val currentUser = auth.currentUserOrNull()
+            // Al arrancar, Auth restaura la sesión guardada de forma
+            // asíncrona: currentUserOrNull() puede dar null aunque sí haya
+            // sesión si se pregunta antes de que termine de inicializar.
+            // awaitInitialization() espera a que el estado deje de ser
+            // Initializing. Si la sesión expiró y el refresh falló por red
+            // o servidor (RefreshFailure), la sesión NO se borra y Auth
+            // reintenta solo: se espera un tiempo acotado a que resuelva a
+            // Authenticated/NotAuthenticated antes de decidir, para no
+            // mandar a Login por un fallo transitorio.
+            val status = withTimeoutOrNull(SESSION_WAIT_MS) {
+                auth.awaitInitialization()
+                auth.sessionStatus.first { sessionStatus ->
+                    sessionStatus !is SessionStatus.Initializing &&
+                            sessionStatus !is SessionStatus.RefreshFailure
+                }
+            }
+
+            val currentUser = when (status) {
+                is SessionStatus.Authenticated ->
+                    status.session.user ?: auth.currentUserOrNull()
+                // Timeout: si la sesión terminó de restaurarse justo al
+                // vencer el tope, currentUserOrNull ya la trae.
+                null -> auth.currentUserOrNull()
+                else -> null
+            }
 
             if (currentUser != null) {
                 CurrentUserUseCase.Output.Success(currentUser.toDomain())
@@ -40,6 +67,8 @@ class AuthenticationRepositoryImpl @Inject constructor(
                 CurrentUserUseCase.Output.Failure(Exception())
             }
 
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             CurrentUserUseCase.Output.Failure(e)
         }
@@ -167,7 +196,6 @@ class AuthenticationRepositoryImpl @Inject constructor(
 
             }
 
-
             is SessionStatus.RefreshFailure -> {
 
             }
@@ -186,4 +214,11 @@ class AuthenticationRepositoryImpl @Inject constructor(
             }
         }
 
+    private companion object {
+        // Tope de espera a la restauración/refresh de sesión al arrancar.
+        // Normalmente resuelve en milisegundos y la animación manda
+        // (~2 s); solo si la red tarda, el texto del splash se queda
+        // esperando hasta este tope antes de decidir Login.
+        const val SESSION_WAIT_MS = 8_000L
+    }
 }
