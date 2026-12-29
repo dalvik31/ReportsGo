@@ -28,6 +28,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.epacheco.reports.R
 import com.epacheco.reports.compose_reformat.model.orders.Order
 import com.epacheco.reports.compose_reformat.ui.home.bottom_screens.clients.ClientsScreen
 import com.epacheco.reports.compose_reformat.ui.home.bottom_screens.clients.client_detail.ClientDetailScreen
@@ -88,7 +89,12 @@ fun HomeScreen(onNavigateToRegister: () -> Unit) {
                                     contentDescription = stringResource(navigationItem.label)
                                 )
                             },
-                            label = { Text(stringResource(navigationItem.label)) },
+                            label = {
+                                Text(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    text = stringResource(navigationItem.label),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )},
                             selected = currentRoute?.fromPath() == navigationItem.route.fromPath(),
                             colors = NavigationBarItemColors(
                                 selectedIconColor = RedDark,

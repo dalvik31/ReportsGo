@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">ReportsGo</string>
-
+    <string name="splash_reports">Reports\nGo</string>
 
     <!--Llaves para twitter-->
     <string name="TWITTER_CONSUMER_KEY">yqBSSKlAUm2bETW0T1xn6tcMt</string>
@@ -467,6 +467,7 @@
         <item formatted="true" quantity="other">%s Pedidos</item>
     </plurals>
     <string-array name="colors_code_array">
+        <item>#00090000</item>
         <item>#090000</item>
         <item>#929292</item>
         <item>#FFFFFF</item>
@@ -480,6 +481,7 @@
         <item>#E95AFF</item>
     </string-array>
     <string-array name="colors_name_array">
+        <item>"Bonito"</item>
         <item>Negro</item>
         <item>Gris</item>
         <item>Blanco</item>
@@ -493,6 +495,7 @@
         <item>Rosa</item>
     </string-array>
     <string-array name="sizes_array">
+        <item>Unitalla</item>
         <item>SSS</item>
         <item>Extra chico</item>
         <item>Chico</item>
@@ -522,6 +525,7 @@
         <item>46</item>
     </string-array>
     <string-array name="gender_array">
+        <item>Unisex</item>
         <item>Caballero</item>
         <item>Dama</item>
         <item>Niño</item>
@@ -664,7 +668,7 @@
     <string name="cash_transaction">Compra de contado</string>
     <string name="credit_client">Crédito disponible: $%s</string>
     <string name="msg_sale_created">Venta generada correctamente</string>
-    <string name="sale_products_not_found">Agrega un productos para crear una venta.</string>
+    <string name="sale_products_not_found">Agrega un producto para crear una venta.</string>
 
 
     <!--FINANCES Fragments-->

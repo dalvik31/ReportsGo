@@ -66,14 +66,15 @@ fun AccountView(
             .padding(horizontal = 24.dp),
 
         ) {
-        Image(
-            painter = painterResource(id = R.drawable.img_logo_reports_go),
+        Text(
+            color = MaterialTheme.colorScheme.primary,
+            text = stringResource(R.string.splash_reports),
+            textAlign = TextAlign.Center,
             modifier = Modifier
-                .size(200.dp)
                 .align(Alignment.CenterHorizontally),
-            contentDescription = null,
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            style = MaterialTheme.typography.displayLarge,
         )
+        Spacer(Modifier.padding(top = 24.dp))
         InputTextField(
             textHint = stringResource(R.string.register_screen_hint_email),
             textValue = email ?: "",
