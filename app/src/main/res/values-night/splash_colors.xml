@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Fondo del splash en tema OSCURO.
+       #1C1C1E es el BlackBackground de su tema Compose (Color.kt).
+       Android elige este archivo solo cuando el telefono esta en
+       modo oscuro; no hace falta values-night/splash.xml porque
+       el estilo referencia @color/splash_background y el color ya
+       cambia segun la configuracion. -->
+  <color name="splash_background">#1C1C1E</color>
+</resources>

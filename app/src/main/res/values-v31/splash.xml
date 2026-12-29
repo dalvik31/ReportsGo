@@ -2,10 +2,15 @@
 <resources>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="android:windowBackground">#000</item>
+        <!-- Vector valido pintado con @color/splash_background: evita que
+             el sistema caiga al icono del launcher (el robot que se
+             veia al inicio) y se adapta al tema claro/oscuro. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
+        <item name="android:windowBackground">@color/splash_background</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_icon_trans</item>
     </style>
 </resources>

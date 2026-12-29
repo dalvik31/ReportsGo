@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Fondo del splash en tema CLARO.
+       #EEEEEE es el WhiteBackground de su tema Compose (Color.kt),
+       para que no haya flash entre el splash del sistema y el de
+       Compose. Si lo quiere blanco puro, cambiar a #FFFFFF aqui
+       y el fondo de SplashView quedaria un tono distinto. -->
+  <color name="splash_background">#EEEEEE</color>
+</resources>

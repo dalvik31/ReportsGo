@@ -1,6 +1,7 @@
 package com.epacheco.reports.compose_reformat.ui.splash
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,9 +47,16 @@ fun SplashView(modifier: Modifier = Modifier) {
     )
 
 
+    // Fondo segun el tema del telefono: MaterialTheme ya trae
+    // WhiteBackground (#EEEEEE) en claro y BlackBackground (#1C1C1E)
+    // en oscuro, los mismos tonos de @color/splash_background, asi
+    // no hay flash entre el splash del sistema y este.
+    // El texto usa colorScheme.primary (negro en claro, blanco en
+    // oscuro) y el Lottie es rojo/naranja, se ve bien en ambos.
     Box(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         LottieAnimation(

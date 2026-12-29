@@ -26,7 +26,13 @@ class MainActivity : ComponentActivity() {
         savedInstanceState?.classLoader = classLoader
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        splashScreen.setKeepOnScreenCondition { false }
+        splashScreen.setOnExitAnimationListener { splashScreenView ->
+            splashScreenView.view.animate()
+                .alpha(0f)
+                .setDuration(200)
+                .withEndAction { splashScreenView.remove() }
+                .start()
+        }
         actionBar?.hide()
         setContent {
             ReportsGoTheme {

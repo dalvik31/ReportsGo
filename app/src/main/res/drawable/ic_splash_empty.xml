@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Icono "invisible" para el splash del sistema.
+
+  Por que no basta @android:color/transparent ni un PNG transparente:
+  en Android 12+ el atributo windowSplashScreenAnimatedIcon espera un
+  drawable vector (estatico o animado). Si el recurso no es un vector
+  valido, el sistema lo descarta y cae al icono del launcher, que es
+  el robot que se alcanzaba a ver al inicio.
+
+  Este vector SI es valido (288x288 dp, el tamano sin fondo de icono),
+  asi que el sistema lo usa y no hay fallback. El unico path es un
+  rectangulo @color/splash_background, identico al fondo del splash
+  (claro #EEEEEE / oscuro #1C1C1E segun el tema del telefono): el
+  sistema lo enmascara en circulo y se ve fondo sobre fondo, o sea nada.
+  La referencia a color se resuelve con values/ o values-night/ segun
+  la configuracion, igual que cualquier recurso.
+
+  No usar fillColor transparente: algunos fabricantes tratan un vector
+  sin pixeles visibles como vacio y vuelven al icono del launcher.
+  Fondo sobre fondo es invisible en cualquier dispositivo y tema.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:pathData="M0,0h288v288h-288z"
+        android:fillColor="@color/splash_background" />
+</vector>

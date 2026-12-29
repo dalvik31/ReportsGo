@@ -2,8 +2,19 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_icon_trans</item>
-        <item name="android:windowBackground">#000</item>
+        <!-- Android 12+ (API 31): el sistema lee los atributos android:.
+             El icono es un vector valido (ic_splash_empty) pintado con
+             @color/splash_background para que no caiga al icono del
+             launcher; el color cambia con el tema (values/ claro,
+             values-night/ oscuro), sin necesitar values-night/splash.xml. -->
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_empty</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_background</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="s">@color/splash_background</item>
+        <!-- Android < 12: core-splashscreen lee los atributos sin prefijo. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_background</item>
+        <item name="android:windowBackground">@color/splash_background</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
